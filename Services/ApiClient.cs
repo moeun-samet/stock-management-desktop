@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -87,6 +88,24 @@ public class ApiClient
         var response = await _http.DeleteAsync(relativeUrl);
         await EnsureSuccessAsync(response);
         return true;
+    }
+
+    public async Task<T?> UploadFileAsync<T>(string relativeUrl, string filePath, string fieldName = "file")
+    {
+        ApplyAuth();
+        using var form = new MultipartFormDataContent();
+        await using var stream = File.OpenRead(filePath);
+        var fileContent = new StreamContent(stream);
+        var ext = Path.GetExtension(filePath).ToLowerInvariant();
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue(ext switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => "image/jpeg"
+        });
+        form.Add(fileContent, fieldName, Path.GetFileName(filePath));
+        var response = await _http.PostAsync(relativeUrl, form);
+        return await ReadResponseAsync<T>(response);
     }
 
     private static async Task<T?> ReadResponseAsync<T>(HttpResponseMessage response)

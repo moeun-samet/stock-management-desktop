@@ -28,6 +28,10 @@ public partial class DashboardView : UserControl
             TxtProducts.Text = summary.TotalProducts.ToString();
             TxtLowStock.Text = summary.LowStockCount.ToString();
             TxtInventoryValue.Text = $"${summary.TotalInventoryValue:N2}";
+            TxtPendingPos.Text = summary.PendingPurchaseOrders.ToString();
+            TxtSuppliers.Text = summary.TotalSuppliers.ToString();
+            TxtCustomers.Text = summary.TotalCustomers.ToString();
+            TxtUnreadAlerts.Text = summary.UnreadNotifications.ToString();
             GridMovements.ItemsSource = summary.RecentMovements;
         }
         catch (Exception ex)

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
 using StockManagement.Desktop.Models;
 using StockManagement.Desktop.Services;
 
@@ -14,6 +16,10 @@ public partial class ProductsView : UserControl
     public ProductsView()
     {
         InitializeComponent();
+        var canEdit = SessionManager.CurrentUser?.RoleName is "Admin" or "Manager";
+        BtnSave.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+        BtnDelete.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
+        BtnUploadImage.Visibility = canEdit ? Visibility.Visible : Visibility.Collapsed;
         Loaded += async (_, _) => await LoadAsync();
     }
 
@@ -29,12 +35,18 @@ public partial class ProductsView : UserControl
     {
         try
         {
-            var categories = await _api.GetAsync<List<CategoryDto>>("api/v1/categories");
-            var units = await _api.GetAsync<List<UnitDto>>("api/v1/units");
+            var categories = await _api.GetAsync<List<CategoryDto>>("api/v1/categories") ?? new List<CategoryDto>();
+            var brands = await _api.GetAsync<List<BrandDto>>("api/v1/brands") ?? new List<BrandDto>();
+            var units = await _api.GetAsync<List<UnitDto>>("api/v1/units") ?? new List<UnitDto>();
+
             CmbCategory.ItemsSource = categories;
             CmbUnit.ItemsSource = units;
-            if (CmbCategory.SelectedIndex < 0 && categories?.Count > 0) CmbCategory.SelectedIndex = 0;
-            if (CmbUnit.SelectedIndex < 0 && units?.Count > 0) CmbUnit.SelectedIndex = 0;
+            GridCategories.ItemsSource = categories;
+            GridBrands.ItemsSource = brands;
+            GridUnits.ItemsSource = units;
+
+            if (CmbCategory.SelectedIndex < 0 && categories.Count > 0) CmbCategory.SelectedIndex = 0;
+            if (CmbUnit.SelectedIndex < 0 && units.Count > 0) CmbUnit.SelectedIndex = 0;
 
             await LoadProductsOnlyAsync();
         }
@@ -50,8 +62,8 @@ public partial class ProductsView : UserControl
         {
             var search = Uri.EscapeDataString(TxtSearch.Text.Trim());
             var url = string.IsNullOrWhiteSpace(search)
-                ? "api/v1/products?page=1&pageSize=100"
-                : $"api/v1/products?page=1&pageSize=100&search={search}";
+                ? "api/v1/products?page=1&pageSize=200"
+                : $"api/v1/products?page=1&pageSize=200&search={search}";
 
             var paged = await _api.GetAsync<PagedResult<ProductDto>>(url);
             var items = paged?.Items ?? new List<ProductDto>();
@@ -70,7 +82,7 @@ public partial class ProductsView : UserControl
 
         _editingProductId = p.Id;
         TxtFormTitle.Text = $"Edit Product: {p.Sku}";
-        BtnSave.Content = "Save Changes";
+        BtnSave.Content = "Save";
         TxtSku.Text = p.Sku;
         TxtSku.IsEnabled = false;
         TxtName.Text = p.Name;
@@ -79,13 +91,40 @@ public partial class ProductsView : UserControl
         TxtReorder.Text = p.ReorderLevel.ToString();
         CmbCategory.SelectedValue = p.CategoryId;
         CmbUnit.SelectedValue = p.UnitId;
+        ShowPreviewImage(p.ImageUrl);
+    }
+
+    private void ShowPreviewImage(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            ImgPreview.Source = null;
+            TxtNoImage.Visibility = Visibility.Visible;
+            return;
+        }
+
+        try
+        {
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = new Uri(url, UriKind.Absolute);
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.EndInit();
+            ImgPreview.Source = bmp;
+            TxtNoImage.Visibility = Visibility.Collapsed;
+        }
+        catch
+        {
+            ImgPreview.Source = null;
+            TxtNoImage.Visibility = Visibility.Visible;
+        }
     }
 
     private void ClearForm()
     {
         _editingProductId = null;
         TxtFormTitle.Text = "Add New Product";
-        BtnSave.Content = "+ Add Product";
+        BtnSave.Content = "+ Add";
         TxtSku.Clear();
         TxtSku.IsEnabled = true;
         TxtName.Clear();
@@ -93,9 +132,44 @@ public partial class ProductsView : UserControl
         TxtPrice.Text = "0";
         TxtReorder.Text = "10";
         GridProducts.SelectedItem = null;
+        ShowPreviewImage(null);
     }
 
     private void BtnClear_Click(object sender, RoutedEventArgs e) => ClearForm();
+
+    private async void BtnUploadImage_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_editingProductId.HasValue)
+        {
+            MessageBox.Show("Select a product row first, then click Upload Image.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Filter = "Images (*.jpg;*.jpeg;*.png;*.webp)|*.jpg;*.jpeg;*.png;*.webp"
+        };
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            BtnUploadImage.IsEnabled = false;
+            BtnUploadImage.Content = "Uploading...";
+            var updated = await _api.UploadFileAsync<ProductDto>($"api/v1/products/{_editingProductId.Value}/image", dialog.FileName);
+            ShowPreviewImage(updated?.ImageUrl);
+            await LoadProductsOnlyAsync();
+            MessageBox.Show("Image uploaded to Cloudinary!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Upload Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            BtnUploadImage.IsEnabled = true;
+            BtnUploadImage.Content = "Upload Image";
+        }
+    }
 
     private async void BtnSave_Click(object sender, RoutedEventArgs e)
     {
@@ -176,5 +250,42 @@ public partial class ProductsView : UserControl
         {
             MessageBox.Show(ex.Message, "Delete Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private async void BtnAddCategory_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(TxtNewCategory.Text)) return;
+        try
+        {
+            await _api.PostAsync<CategoryDto>("api/v1/categories", new { Name = TxtNewCategory.Text.Trim(), IsActive = true });
+            TxtNewCategory.Clear();
+            await LoadAsync();
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private async void BtnAddBrand_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(TxtNewBrand.Text)) return;
+        try
+        {
+            await _api.PostAsync<BrandDto>("api/v1/brands", new { Name = TxtNewBrand.Text.Trim(), IsActive = true });
+            TxtNewBrand.Clear();
+            await LoadAsync();
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    private async void BtnAddUnit_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(TxtNewUnitName.Text) || string.IsNullOrWhiteSpace(TxtNewUnitAbbr.Text)) return;
+        try
+        {
+            await _api.PostAsync<UnitDto>("api/v1/units", new { Name = TxtNewUnitName.Text.Trim(), Abbreviation = TxtNewUnitAbbr.Text.Trim() });
+            TxtNewUnitName.Clear();
+            TxtNewUnitAbbr.Clear();
+            await LoadAsync();
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 }

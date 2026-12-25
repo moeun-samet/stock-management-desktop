@@ -28,6 +28,7 @@ public partial class LoginWindow : Window
     private async Task DoLoginAsync()
     {
         TxtError.Visibility = Visibility.Collapsed;
+        ErrorBanner.Visibility = Visibility.Collapsed;
         BtnLogin.IsEnabled = false;
         BtnLogin.Content = "Signing in...";
 
@@ -45,6 +46,7 @@ public partial class LoginWindow : Window
         {
             TxtError.Text = ex.Message;
             TxtError.Visibility = Visibility.Visible;
+            ErrorBanner.Visibility = Visibility.Visible;
         }
         finally
         {

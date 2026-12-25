@@ -22,7 +22,18 @@ public partial class MainWindow : Window
         if (SessionManager.CurrentUser is not null)
         {
             TxtUserName.Text = SessionManager.CurrentUser.FullName;
-            TxtUserRole.Text = $"Role: {SessionManager.CurrentUser.RoleName}";
+            TxtUserRole.Text = SessionManager.CurrentUser.RoleName;
+            TxtUserInitial.Text = string.IsNullOrWhiteSpace(SessionManager.CurrentUser.FullName)
+                ? "U"
+                : SessionManager.CurrentUser.FullName[..1].ToUpperInvariant();
+            var isAdminOrManager = SessionManager.CurrentUser.RoleName is "Admin" or "Manager";
+            if (!isAdminOrManager)
+            {
+                LblAdmin.Visibility = Visibility.Collapsed;
+                NavClosing.Visibility = Visibility.Collapsed;
+                NavUsers.Visibility = Visibility.Collapsed;
+                NavReports.Visibility = Visibility.Collapsed;
+            }
         }
         TxtServerBadge.Text = $"API Online";
 
@@ -32,7 +43,7 @@ public partial class MainWindow : Window
 
     private void Navigate(Button? activeButton, string title, string subtitle, UserControl view)
     {
-        foreach (var btn in new[] { NavDashboard, NavProducts, NavInventory, NavPurchasing, NavClosing, NavBranches })
+        foreach (var btn in new[] { NavDashboard, NavProducts, NavInventory, NavSales, NavPurchasing, NavStockCount, NavReports, NavClosing, NavUsers, NavBranches })
         {
             btn.Background = _inactiveNavBrush;
             btn.Foreground = _inactiveTextBrush;
@@ -58,7 +69,7 @@ public partial class MainWindow : Window
             if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("unreadCount", out var prop))
             {
                 var count = prop.GetInt32();
-                BtnAlerts.Content = count > 0 ? $"Alerts ({count})" : "Alerts";
+                TxtAlertsLabel.Text = count > 0 ? $"Alerts ({count})" : "Alerts";
                 BtnAlerts.Foreground = count > 0
                     ? new SolidColorBrush(Color.FromRgb(220, 38, 38))
                     : new SolidColorBrush(Color.FromRgb(51, 65, 85));
@@ -79,11 +90,23 @@ public partial class MainWindow : Window
     private void NavInventory_Click(object sender, RoutedEventArgs e)
         => Navigate(NavInventory, "Inventory", "Stock balances, low-stock filter, movements, and history", new InventoryView());
 
+    private void NavSales_Click(object sender, RoutedEventArgs e)
+        => Navigate(NavSales, "Sales & Stock Issue", "Multi-item stock issue orders, customers, profit, and void reversals", new SalesView());
+
     private void NavPurchasing_Click(object sender, RoutedEventArgs e)
         => Navigate(NavPurchasing, "Purchasing", "Create & receive purchase orders and manage suppliers", new PurchasingView());
 
+    private void NavStockCount_Click(object sender, RoutedEventArgs e)
+        => Navigate(NavStockCount, "Physical Stock Count", "Count shelves, check variances, and approve adjustments", new StockCountView());
+
+    private void NavReports_Click(object sender, RoutedEventArgs e)
+        => Navigate(NavReports, "Reports", "Stock valuation and low-stock reports with CSV export", new ReportsView());
+
     private void NavClosing_Click(object sender, RoutedEventArgs e)
         => Navigate(NavClosing, "Month-End Closing", "Close monthly periods, lock movements, and review snapshots", new ClosingView());
+
+    private void NavUsers_Click(object sender, RoutedEventArgs e)
+        => Navigate(NavUsers, "Users & Roles", "Manage staff accounts, roles, and branch assignments", new UsersView());
 
     private void NavBranches_Click(object sender, RoutedEventArgs e)
         => Navigate(NavBranches, "Branches", "Manage office and warehouse branch locations", new BranchesView());

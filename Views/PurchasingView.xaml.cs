@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using StockManagement.Desktop.Models;
@@ -8,20 +9,30 @@ namespace StockManagement.Desktop.Views;
 public partial class PurchasingView : UserControl
 {
     private readonly ApiClient _api = new();
+    private readonly ObservableCollection<PurchaseOrderItemDto> _draftLines = new();
 
     public PurchasingView()
     {
         InitializeComponent();
+        GridDraftLines.ItemsSource = _draftLines;
         Loaded += async (_, _) => await LoadAsync();
     }
 
     private async void BtnRefresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
 
+    private void CmbProduct_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (CmbProduct.SelectedItem is ProductDto p)
+        {
+            TxtPoCost.Text = p.CostPrice.ToString("0.##");
+        }
+    }
+
     private async Task LoadAsync()
     {
         try
         {
-            var suppliers = await _api.GetAsync<PagedResult<SupplierDto>>("api/v1/suppliers?page=1&pageSize=100");
+            var suppliers = await _api.GetAsync<PagedResult<SupplierDto>>("api/v1/suppliers?page=1&pageSize=200");
             var supplierList = suppliers?.Items ?? new List<SupplierDto>();
             GridSuppliers.ItemsSource = supplierList;
             CmbSupplier.ItemsSource = supplierList;
@@ -31,7 +42,7 @@ public partial class PurchasingView : UserControl
             CmbBranch.ItemsSource = branches;
             if (CmbBranch.SelectedIndex < 0 && branches?.Count > 0) CmbBranch.SelectedIndex = 0;
 
-            var products = await _api.GetAsync<PagedResult<ProductDto>>("api/v1/products?page=1&pageSize=100");
+            var products = await _api.GetAsync<PagedResult<ProductDto>>("api/v1/products?page=1&pageSize=200");
             CmbProduct.ItemsSource = products?.Items;
             if (CmbProduct.SelectedIndex < 0 && products?.Items.Count > 0) CmbProduct.SelectedIndex = 0;
 
@@ -44,20 +55,61 @@ public partial class PurchasingView : UserControl
         }
     }
 
-    private async void BtnCreatePo_Click(object sender, RoutedEventArgs e)
+    private void BtnAddLine_Click(object sender, RoutedEventArgs e)
     {
-        if (CmbSupplier.SelectedValue is not Guid supplierId ||
-            CmbBranch.SelectedValue is not Guid branchId ||
-            CmbProduct.SelectedValue is not Guid productId)
-        {
-            MessageBox.Show("Select Supplier, Branch, and Product.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+        if (CmbProduct.SelectedItem is not ProductDto product) return;
 
         if (!decimal.TryParse(TxtPoQty.Text, out var qty) || qty <= 0 ||
             !decimal.TryParse(TxtPoCost.Text, out var cost) || cost < 0)
         {
             MessageBox.Show("Enter a valid Quantity and Unit Cost.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        _draftLines.Add(new PurchaseOrderItemDto
+        {
+            ProductId = product.Id,
+            ProductSku = product.Sku,
+            ProductName = product.Name,
+            Quantity = qty,
+            UnitCost = cost,
+            LineTotal = qty * cost
+        });
+        UpdateDraftTotal();
+    }
+
+    private void BtnRemoveLine_Click(object sender, RoutedEventArgs e)
+    {
+        if (GridDraftLines.SelectedItem is PurchaseOrderItemDto item)
+        {
+            _draftLines.Remove(item);
+            UpdateDraftTotal();
+        }
+    }
+
+    private void BtnClearDraft_Click(object sender, RoutedEventArgs e)
+    {
+        _draftLines.Clear();
+        UpdateDraftTotal();
+    }
+
+    private void UpdateDraftTotal()
+    {
+        var total = _draftLines.Sum(x => x.LineTotal);
+        TxtPoGrandTotal.Text = $"Draft Total: ${total:N2}";
+    }
+
+    private async void BtnCreatePo_Click(object sender, RoutedEventArgs e)
+    {
+        if (CmbSupplier.SelectedValue is not Guid supplierId || CmbBranch.SelectedValue is not Guid branchId)
+        {
+            MessageBox.Show("Select Supplier and Branch.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (_draftLines.Count == 0)
+        {
+            MessageBox.Show("Add at least 1 product line using '+ Add Line'.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -67,14 +119,18 @@ public partial class PurchasingView : UserControl
             {
                 SupplierId = supplierId,
                 BranchId = branchId,
-                Items = new List<CreatePurchaseOrderItemRequest>
+                Items = _draftLines.Select(l => new CreatePurchaseOrderItemRequest
                 {
-                    new() { ProductId = productId, Quantity = qty, UnitCost = cost }
-                }
+                    ProductId = l.ProductId,
+                    Quantity = l.Quantity,
+                    UnitCost = l.UnitCost
+                }).ToList()
             });
 
+            _draftLines.Clear();
+            UpdateDraftTotal();
             await LoadAsync();
-            MessageBox.Show("Purchase Order created.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Multi-item Purchase Order created!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
@@ -90,7 +146,7 @@ public partial class PurchasingView : UserControl
             return;
         }
 
-        if (MessageBox.Show($"Receive '{po.OrderNumber}' and automatically add items to stock?", "Confirm Receive", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (MessageBox.Show($"Receive '{po.OrderNumber}' ({po.Items.Count} item(s)) and stock them in atomically?", "Confirm Receive", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         try
