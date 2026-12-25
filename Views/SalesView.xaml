@@ -1,165 +1,95 @@
 <UserControl x:Class="StockManagement.Desktop.Views.SalesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TabControl Background="Transparent" BorderThickness="0">
-        <!-- Tab 1: Stock Issue / Sales Out -->
-        <TabItem Header="  Sales &amp; Stock Issue (OUT)  " FontSize="13" FontWeight="SemiBold">
-            <Grid Margin="0,6,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!-- Multi-Item Issue Builder -->
-                <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="New Stock Issue / Sale Order" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
-                            <TextBlock x:Name="TxtIssueGrandTotal" Text="Total: $0.00 | Est. Profit: $0.00" FontSize="13.5" FontWeight="Bold" Foreground="#16A34A" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </DockPanel>
-
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="170" />
-                                <ColumnDefinition Width="145" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="75" />
-                                <ColumnDefinition Width="95" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Customer" Style="{StaticResource FieldLabel}" />
-                                <ComboBox x:Name="CmbCustomer" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Branch *" Style="{StaticResource FieldLabel}" />
-                                <ComboBox x:Name="CmbBranch" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                <TextBlock Text="Product *" Style="{StaticResource FieldLabel}" />
-                                <ComboBox x:Name="CmbProduct" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="CmbProduct_SelectionChanged" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                                <TextBlock Text="Qty *" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtQty" Text="1" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="4" Margin="0,0,8,0">
-                                <TextBlock Text="Unit Price ($)" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtPrice" Text="0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="5" VerticalAlignment="Bottom" Orientation="Horizontal">
-                                <Button Content="+ Add Line" Style="{StaticResource SecondaryButton}" Height="33" Margin="0,0,6,0" Click="BtnAddLine_Click" />
-                                <Button Content="Issue &amp; Deduct" Style="{StaticResource SuccessButton}" Height="33" Click="BtnCompleteNow_Click" />
-                            </StackPanel>
-                        </Grid>
-
-                        <DataGrid x:Name="GridDraftLines" Height="115">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="SKU" Binding="{Binding ProductSku}" Width="110" />
-                                <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
-                                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="75" />
-                                <DataGridTextColumn Header="Cost ($)" Binding="{Binding UnitCost, StringFormat={}{0:N2}}" Width="90" />
-                                <DataGridTextColumn Header="Price ($)" Binding="{Binding UnitPrice, StringFormat={}{0:N2}}" Width="90" />
-                                <DataGridTextColumn Header="Line Total ($)" Binding="{Binding LineTotal, StringFormat={}{0:N2}}" Width="105" />
-                                <DataGridTextColumn Header="Est. Profit ($)" Binding="{Binding LineProfit, StringFormat={}{0:N2}}" Width="105" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                            <Button Content="Remove Line" Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="0,0,6,0" Click="BtnRemoveLine_Click" />
-                            <Button Content="Clear Basket" Style="{StaticResource SecondaryButton}" Padding="10,4" Click="BtnClearDraft_Click" />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StockManagement.Desktop.Views.Controls">
+    <Grid>
+        <TabControl>
+        <!-- Tab 1: Sales & Stock Issue -->
+        <TabItem Header="Sales &amp; Stock Issue (OUT)">
+            <Border Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Sales &amp; Stock Issue Orders" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
+                            <TextBlock Text="Double-click any order row to inspect line items and profit." FontSize="12" Foreground="#64748B" Margin="0,2,0,0" />
                         </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- Issued Orders History -->
-                <Border Grid.Row="1" Style="{StaticResource CardBorder}">
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <TextBlock Text="Issued / Sales Orders" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="Void &amp; Reverse Stock" Style="{StaticResource DangerButton}" Margin="0,0,8,0" Click="BtnVoid_Click" />
-                                <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
-                            </StackPanel>
-                        </DockPanel>
-                        <DataGrid x:Name="GridIssues">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Issue #" Binding="{Binding IssueNumber}" Width="165" />
-                                <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="*" />
-                                <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="135" />
-                                <DataGridTextColumn Header="Items" Binding="{Binding Items.Count}" Width="60" />
-                                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="95" />
-                                <DataGridTextColumn Header="Total ($)" Binding="{Binding TotalAmount, StringFormat={}{0:N2}}" Width="95" />
-                                <DataGridTextColumn Header="Cost ($)" Binding="{Binding TotalCost, StringFormat={}{0:N2}}" Width="90" />
-                                <DataGridTextColumn Header="Profit ($)" Binding="{Binding GrossProfit, StringFormat={}{0:N2}}" Width="95" />
-                                <DataGridTextColumn Header="Date" Binding="{Binding IssueDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="135" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="+ New Sale / Issue" Style="{StaticResource SuccessButton}" Margin="0,0,8,0" Click="BtnOpenIssueModal_Click" />
+                            <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
+                        </StackPanel>
                     </DockPanel>
-                </Border>
-            </Grid>
+                    <DataGrid x:Name="GridIssues" MouseDoubleClick="GridIssues_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Issue #" Binding="{Binding IssueNumber}" Width="175" />
+                            <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="*" />
+                            <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="145" />
+                            <DataGridTextColumn Header="Items" Binding="{Binding Items.Count}" Width="65" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" />
+                            <DataGridTextColumn Header="Total ($)" Binding="{Binding TotalAmount, StringFormat={}{0:N2}}" Width="100" />
+                            <DataGridTextColumn Header="Cost ($)" Binding="{Binding TotalCost, StringFormat={}{0:N2}}" Width="95" />
+                            <DataGridTextColumn Header="Profit ($)" Binding="{Binding GrossProfit, StringFormat={}{0:N2}}" Width="100" />
+                            <DataGridTextColumn Header="Date" Binding="{Binding IssueDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140" />
+                            <DataGridTemplateColumn Header="" Width="56">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="View Items" Click="MenuViewIssue_Click" />
+                                                    <MenuItem Header="Void &amp; Reverse Stock" Foreground="#E11D48" Click="MenuVoidIssue_Click" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
         </TabItem>
 
         <!-- Tab 2: Customers -->
-        <TabItem Header="  Customers  " FontSize="13" FontWeight="SemiBold">
-            <Grid Margin="0,6,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                    <StackPanel>
-                        <TextBlock Text="Add New Customer" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="150" />
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Code *" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtCustCode" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Customer Name *" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtCustName" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                <TextBlock Text="Phone" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtCustPhone" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                                <TextBlock Text="Address" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtCustAddress" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
-                                <Button Content="+ Add Customer" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnAddCustomer_Click" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Row="1" Style="{StaticResource CardBorder}">
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                            <TextBlock Text="Customers List" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Button Content="Refresh" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Click="BtnRefresh_Click" />
-                        </DockPanel>
-                        <DataGrid x:Name="GridCustomers">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="110" />
-                                <DataGridTextColumn Header="Customer Name" Binding="{Binding Name}" Width="*" />
-                                <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="150" />
-                                <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="240" />
-                                <DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" Width="75" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+        <TabItem Header="Customers">
+            <Border Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Customers" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
+                            <TextBlock Text="Manage customer records for sales and stock issue orders." FontSize="12" Foreground="#64748B" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="+ Add Customer" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnOpenCustomerModal_Click" />
+                            <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
+                        </StackPanel>
                     </DockPanel>
-                </Border>
-            </Grid>
+                    <DataGrid x:Name="GridCustomers" MouseDoubleClick="GridCustomers_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="120" />
+                            <DataGridTextColumn Header="Customer Name" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="150" />
+                            <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="260" />
+                            <DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" Width="75" />
+                            <DataGridTemplateColumn Header="" Width="56">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="Edit Customer" Click="MenuEditCustomer_Click" />
+                                                    <MenuItem Header="Delete Customer" Foreground="#E11D48" Click="MenuDeleteCustomer_Click" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
         </TabItem>
     </TabControl>
+    <controls:SkeletonOverlay x:Name="Skeleton" RowCount="8" />
+    </Grid>
 </UserControl>

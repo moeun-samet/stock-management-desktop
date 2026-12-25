@@ -6,6 +6,8 @@ namespace StockManagement.Desktop.Views;
 
 public partial class LoginWindow : Window
 {
+    private bool _showPassword;
+
     public LoginWindow()
     {
         InitializeComponent();
@@ -25,6 +27,25 @@ public partial class LoginWindow : Window
         }
     }
 
+    private void BtnTogglePassword_Click(object sender, RoutedEventArgs e)
+    {
+        _showPassword = !_showPassword;
+        if (_showPassword)
+        {
+            TxtPasswordVisible.Text = TxtPassword.Password;
+            TxtPassword.Visibility = Visibility.Collapsed;
+            TxtPasswordVisible.Visibility = Visibility.Visible;
+            IconEye.Text = "\uED1A";
+        }
+        else
+        {
+            TxtPassword.Password = TxtPasswordVisible.Text;
+            TxtPasswordVisible.Visibility = Visibility.Collapsed;
+            TxtPassword.Visibility = Visibility.Visible;
+            IconEye.Text = "\uE7B3";
+        }
+    }
+
     private async Task DoLoginAsync()
     {
         TxtError.Visibility = Visibility.Collapsed;
@@ -36,7 +57,8 @@ public partial class LoginWindow : Window
         {
             SessionManager.BaseUrl = TxtServerUrl.Text.Trim();
             var client = new ApiClient();
-            await client.LoginAsync(TxtUsername.Text.Trim(), TxtPassword.Password);
+            var password = _showPassword ? TxtPasswordVisible.Text : TxtPassword.Password;
+            await client.LoginAsync(TxtUsername.Text.Trim(), password);
 
             var mainWindow = new MainWindow();
             mainWindow.Show();

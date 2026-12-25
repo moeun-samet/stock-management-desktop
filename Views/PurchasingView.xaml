@@ -1,162 +1,94 @@
 <UserControl x:Class="StockManagement.Desktop.Views.PurchasingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TabControl Background="Transparent" BorderThickness="0">
-        <!-- Tab 1: Multi-Item Purchase Orders -->
-        <TabItem Header="  Purchase Orders  " FontSize="13" FontWeight="SemiBold">
-            <Grid Margin="0,6,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!-- Multi-Item PO Builder -->
-                <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="Create Multi-Item Purchase Order" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
-                            <TextBlock x:Name="TxtPoGrandTotal" Text="Draft Total: $0.00" FontSize="13.5" FontWeight="Bold" Foreground="#2563EB" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </DockPanel>
-
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="180" />
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="80" />
-                                <ColumnDefinition Width="95" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Supplier *" Style="{StaticResource FieldLabel}" />
-                                <ComboBox x:Name="CmbSupplier" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Branch *" Style="{StaticResource FieldLabel}" />
-                                <ComboBox x:Name="CmbBranch" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                <TextBlock Text="Add Product *" Style="{StaticResource FieldLabel}" />
-                                <ComboBox x:Name="CmbProduct" DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="CmbProduct_SelectionChanged" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                                <TextBlock Text="Qty *" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtPoQty" Text="10" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="4" Margin="0,0,8,0">
-                                <TextBlock Text="Unit Cost ($)" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtPoCost" Text="0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="5" VerticalAlignment="Bottom" Orientation="Horizontal">
-                                <Button Content="+ Add Line" Style="{StaticResource SecondaryButton}" Height="33" Margin="0,0,6,0" Click="BtnAddLine_Click" />
-                                <Button Content="Submit PO" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnCreatePo_Click" />
-                            </StackPanel>
-                        </Grid>
-
-                        <DataGrid x:Name="GridDraftLines" Height="115">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="SKU" Binding="{Binding ProductSku}" Width="110" />
-                                <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
-                                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="80" />
-                                <DataGridTextColumn Header="Unit Cost ($)" Binding="{Binding UnitCost, StringFormat={}{0:N2}}" Width="105" />
-                                <DataGridTextColumn Header="Line Total ($)" Binding="{Binding LineTotal, StringFormat={}{0:N2}}" Width="115" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-                            <Button Content="Remove Line" Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="0,0,6,0" Click="BtnRemoveLine_Click" />
-                            <Button Content="Clear Draft" Style="{StaticResource SecondaryButton}" Padding="10,4" Click="BtnClearDraft_Click" />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StockManagement.Desktop.Views.Controls">
+    <Grid>
+        <TabControl>
+        <!-- Tab 1: Purchase Orders -->
+        <TabItem Header="Purchase Orders">
+            <Border Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Purchase Orders" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
+                            <TextBlock Text="Double-click any order row to inspect line items." FontSize="12" Foreground="#64748B" Margin="0,2,0,0" />
                         </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- Existing POs -->
-                <Border Grid.Row="1" Style="{StaticResource CardBorder}">
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <TextBlock Text="Purchase Orders List" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="Receive &amp; Stock In" Style="{StaticResource SuccessButton}" Margin="0,0,8,0" Click="BtnReceivePo_Click" />
-                                <Button Content="Cancel PO" Style="{StaticResource DangerButton}" Margin="0,0,8,0" Click="BtnCancelPo_Click" />
-                                <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
-                            </StackPanel>
-                        </DockPanel>
-                        <DataGrid x:Name="GridOrders">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Order #" Binding="{Binding OrderNumber}" Width="175" />
-                                <DataGridTextColumn Header="Supplier" Binding="{Binding SupplierName}" Width="*" />
-                                <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="145" />
-                                <DataGridTextColumn Header="Items" Binding="{Binding Items.Count}" Width="65" />
-                                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="105" />
-                                <DataGridTextColumn Header="Total ($)" Binding="{Binding TotalAmount, StringFormat={}{0:N2}}" Width="110" />
-                                <DataGridTextColumn Header="Date" Binding="{Binding OrderDate, StringFormat={}{0:yyyy-MM-dd}}" Width="105" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="+ New Purchase Order" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnOpenPoModal_Click" />
+                            <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
+                        </StackPanel>
                     </DockPanel>
-                </Border>
-            </Grid>
+                    <DataGrid x:Name="GridOrders" MouseDoubleClick="GridOrders_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Order #" Binding="{Binding OrderNumber}" Width="185" />
+                            <DataGridTextColumn Header="Supplier" Binding="{Binding SupplierName}" Width="*" />
+                            <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="155" />
+                            <DataGridTextColumn Header="Items" Binding="{Binding Items.Count}" Width="70" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110" />
+                            <DataGridTextColumn Header="Total ($)" Binding="{Binding TotalAmount, StringFormat={}{0:N2}}" Width="115" />
+                            <DataGridTextColumn Header="Date" Binding="{Binding OrderDate, StringFormat={}{0:yyyy-MM-dd}}" Width="115" />
+                            <DataGridTemplateColumn Header="" Width="56">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="View Items" Click="MenuViewPo_Click" />
+                                                    <MenuItem Header="Receive &amp; Stock In" Foreground="#059669" Click="MenuReceivePo_Click" />
+                                                    <MenuItem Header="Cancel PO" Foreground="#E11D48" Click="MenuCancelPo_Click" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
         </TabItem>
 
         <!-- Tab 2: Suppliers -->
-        <TabItem Header="  Suppliers  " FontSize="13" FontWeight="SemiBold">
-            <Grid Margin="0,6,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                    <StackPanel>
-                        <TextBlock Text="Add New Supplier" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="170" />
-                                <ColumnDefinition Width="150" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Code *" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtCode" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Supplier Name *" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtName" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                <TextBlock Text="Contact Person" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtContact" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                                <TextBlock Text="Phone" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtPhone" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
-                                <Button Content="+ Add Supplier" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnAddSupplier_Click" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Row="1" Style="{StaticResource CardBorder}">
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                            <TextBlock Text="Suppliers List" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Button Content="Refresh" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Click="BtnRefresh_Click" />
-                        </DockPanel>
-                        <DataGrid x:Name="GridSuppliers">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="110" />
-                                <DataGridTextColumn Header="Supplier Name" Binding="{Binding Name}" Width="*" />
-                                <DataGridTextColumn Header="Contact Person" Binding="{Binding ContactName}" Width="160" />
-                                <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="140" />
-                                <DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" Width="75" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+        <TabItem Header="Suppliers">
+            <Border Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Suppliers" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
+                            <TextBlock Text="Manage vendors and supplier contact information." FontSize="12" Foreground="#64748B" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="+ Add Supplier" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnOpenSupplierModal_Click" />
+                            <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
+                        </StackPanel>
                     </DockPanel>
-                </Border>
-            </Grid>
+                    <DataGrid x:Name="GridSuppliers" MouseDoubleClick="GridSuppliers_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="120" />
+                            <DataGridTextColumn Header="Supplier Name" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Contact Person" Binding="{Binding ContactName}" Width="180" />
+                            <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="150" />
+                            <DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" Width="75" />
+                            <DataGridTemplateColumn Header="" Width="56">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="Edit Supplier" Click="MenuEditSupplier_Click" />
+                                                    <MenuItem Header="Delete Supplier" Foreground="#E11D48" Click="MenuDeleteSupplier_Click" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
         </TabItem>
     </TabControl>
+    <controls:SkeletonOverlay x:Name="Skeleton" RowCount="8" />
+    </Grid>
 </UserControl>

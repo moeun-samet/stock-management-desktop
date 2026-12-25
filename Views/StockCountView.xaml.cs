@@ -8,28 +8,25 @@ namespace StockManagement.Desktop.Views;
 public partial class StockCountView : UserControl
 {
     private readonly ApiClient _api = new();
+    private List<BranchDto> _branches = new();
     private StockCountSessionDto? _selectedSession;
     private StockCountItemDto? _selectedItem;
 
     public StockCountView()
     {
         InitializeComponent();
-        var canApprove = SessionManager.CurrentUser?.RoleName is "Admin" or "Manager";
-        BtnApprove.Visibility = canApprove ? Visibility.Visible : Visibility.Collapsed;
-        BtnCancel.Visibility = canApprove ? Visibility.Visible : Visibility.Collapsed;
         Loaded += async (_, _) => await LoadAsync();
     }
 
     private async void BtnRefresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
+    private void BtnRowMenu_Click(object sender, RoutedEventArgs e) => RowMenuHelper.OpenRowMenu(sender);
 
     private async Task LoadAsync()
     {
+        Skeleton.Show();
         try
         {
-            var branches = await _api.GetAsync<List<BranchDto>>("api/v1/branches/active");
-            CmbBranch.ItemsSource = branches;
-            if (CmbBranch.SelectedIndex < 0 && branches?.Count > 0) CmbBranch.SelectedIndex = 0;
-
+            _branches = await _api.GetAsync<List<BranchDto>>("api/v1/branches/active") ?? new List<BranchDto>();
             var paged = await _api.GetAsync<PagedResult<StockCountSessionDto>>("api/v1/stock-counts?page=1&pageSize=100");
             GridSessions.ItemsSource = paged?.Items ?? new List<StockCountSessionDto>();
         }
@@ -37,35 +34,32 @@ public partial class StockCountView : UserControl
         {
             MessageBox.Show(ex.Message, "Stock Count Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+        finally
+        {
+            Skeleton.Hide();
+        }
     }
 
-    private async void BtnCreate_Click(object sender, RoutedEventArgs e)
+    private async void BtnOpenCreate_Click(object sender, RoutedEventArgs e)
     {
-        if (CmbBranch.SelectedValue is not Guid branchId) return;
-
-        try
+        var dialog = new CreateStockCountDialog(_branches) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
         {
-            var created = await _api.PostAsync<StockCountSessionDto>("api/v1/stock-counts", new
-            {
-                BranchId = branchId,
-                Notes = TxtNotes.Text.Trim()
-            });
-            TxtNotes.Clear();
             await LoadAsync();
-            if (created is not null) ShowSessionItems(created);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.Message, "Create Count Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (dialog.CreatedSession is not null) ShowSessionItems(dialog.CreatedSession);
         }
     }
 
     private void GridSessions_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (GridSessions.SelectedItem is StockCountSessionDto session)
-        {
             ShowSessionItems(session);
-        }
+    }
+
+    private void MenuViewItems_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is StockCountSessionDto session)
+            ShowSessionItems(session);
     }
 
     private void ShowSessionItems(StockCountSessionDto session)
@@ -113,15 +107,20 @@ public partial class StockCountView : UserControl
         }
     }
 
-    private async void BtnApprove_Click(object sender, RoutedEventArgs e)
+    private async void MenuApprove_Click(object sender, RoutedEventArgs e)
     {
-        if (_selectedSession is null) return;
-        if (MessageBox.Show($"Approve '{_selectedSession.CountNumber}' and apply {_selectedSession.VarianceItemCount} adjustment(s)?", "Confirm Approve", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if ((sender as FrameworkElement)?.DataContext is not StockCountSessionDto session) return;
+        if (!SessionManager.HasPermission("stockcount.manage"))
+        {
+            MessageBox.Show("You do not have permission to approve stock counts.", "Permission", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (MessageBox.Show($"Approve '{session.CountNumber}' and apply {session.VarianceItemCount} adjustment(s)?", "Confirm Approve", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         try
         {
-            var updated = await _api.PostAsync<StockCountSessionDto>($"api/v1/stock-counts/{_selectedSession.Id}/approve", new { });
+            var updated = await _api.PostAsync<StockCountSessionDto>($"api/v1/stock-counts/{session.Id}/approve", new { });
             await LoadAsync();
             if (updated is not null) ShowSessionItems(updated);
             MessageBox.Show("Stock count approved and inventory adjusted!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -132,12 +131,14 @@ public partial class StockCountView : UserControl
         }
     }
 
-    private async void BtnCancel_Click(object sender, RoutedEventArgs e)
+    private async void MenuCancel_Click(object sender, RoutedEventArgs e)
     {
-        if (_selectedSession is null) return;
+        if ((sender as FrameworkElement)?.DataContext is not StockCountSessionDto session) return;
+        if (MessageBox.Show($"Cancel count session '{session.CountNumber}'?", "Confirm Cancel", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
         try
         {
-            await _api.PostAsync<StockCountSessionDto>($"api/v1/stock-counts/{_selectedSession.Id}/cancel", new { });
+            await _api.PostAsync<StockCountSessionDto>($"api/v1/stock-counts/{session.Id}/cancel", new { });
             await LoadAsync();
         }
         catch (Exception ex)

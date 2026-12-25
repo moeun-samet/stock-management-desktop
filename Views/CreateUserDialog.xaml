@@ -1,0 +1,59 @@
+<Window x:Class="StockManagement.Desktop.Views.CreateUserDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Create New User"
+        Width="470"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F5F7FB">
+    <Border Margin="18" Style="{StaticResource CardBorder}" Padding="26,24">
+        <StackPanel>
+            <StackPanel Margin="0,0,0,18">
+                <TextBlock x:Name="TxtHeaderTitle" Text="Create User Account" FontSize="19" FontWeight="Bold" Foreground="#0F172A" />
+                <TextBlock x:Name="TxtHeaderSub" Text="Assign role and branch for accurate By User audit tracking." FontSize="12" Foreground="#64748B" Margin="0,3,0,0" />
+            </StackPanel>
+
+            <TextBlock Text="Username *" Style="{StaticResource FieldLabel}" />
+            <TextBox x:Name="TxtUsername" Margin="0,0,0,12" />
+
+            <TextBlock Text="Email *" Style="{StaticResource FieldLabel}" />
+            <TextBox x:Name="TxtEmail" Margin="0,0,0,12" />
+
+            <TextBlock Text="Full Name *" Style="{StaticResource FieldLabel}" />
+            <TextBox x:Name="TxtFullName" Margin="0,0,0,12" />
+
+            <TextBlock x:Name="LblPassword" Text="Password * (min 6 characters)" Style="{StaticResource FieldLabel}" />
+            <Grid Margin="0,0,0,12">
+                <PasswordBox x:Name="TxtPassword" Padding="10,4,34,4" />
+                <TextBox x:Name="TxtPasswordVisible" Padding="10,4,34,4" Visibility="Collapsed" />
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Width="30" Height="30" Margin="0,0,3,0" Background="Transparent" BorderThickness="0"
+                        Cursor="Hand" Click="BtnTogglePassword_Click" ToolTip="Show / Hide Password">
+                    <TextBlock x:Name="IconEye" Text="&#xE7B3;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#64748B" />
+                </Button>
+            </Grid>
+
+            <Grid Margin="0,0,0,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Role *" Style="{StaticResource FieldLabel}" />
+                    <ComboBox x:Name="CmbRole" DisplayMemberPath="Name" SelectedValuePath="Name" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Assigned Branch" Style="{StaticResource FieldLabel}" />
+                    <ComboBox x:Name="CmbBranch" DisplayMemberPath="Name" SelectedValuePath="Id" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnCancel_Click" />
+                <Button x:Name="BtnSave" Content="Create User" Style="{StaticResource PrimaryButton}" Click="BtnSave_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -16,6 +16,14 @@ public static class SessionManager
         CurrentUser = auth.User;
     }
 
+    public static bool HasPermission(string key)
+    {
+        if (CurrentUser is null) return false;
+        if (string.Equals(CurrentUser.RoleName, "Admin", StringComparison.OrdinalIgnoreCase))
+            return true;
+        return CurrentUser.Permissions.Contains(key, StringComparer.OrdinalIgnoreCase);
+    }
+
     public static void Clear()
     {
         AccessToken = null;

@@ -1,8 +1,5 @@
-using System.IO;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.Win32;
 using StockManagement.Desktop.Models;
 using StockManagement.Desktop.Services;
 
@@ -24,6 +21,7 @@ public partial class ReportsView : UserControl
 
     private async Task LoadAsync()
     {
+        Skeleton.Show();
         try
         {
             var val = await _api.GetAsync<StockValuationReportDto>("api/v1/reports/stock-valuation");
@@ -44,27 +42,31 @@ public partial class ReportsView : UserControl
         {
             MessageBox.Show(ex.Message, "Reports Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+        finally
+        {
+            Skeleton.Hide();
+        }
     }
 
-    private void BtnExportValuation_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new SaveFileDialog { Filter = "CSV Files (*.csv)|*.csv", FileName = $"stock-valuation-{DateTime.Now:yyyyMMdd}.csv" };
-        if (dialog.ShowDialog() != true) return;
-        var sb = new StringBuilder("Branch,SKU,Product,Qty,CostPrice,SellingPrice,TotalCost,TotalRetail\n");
-        foreach (var i in _valuationItems)
-            sb.AppendLine($"\"{i.BranchName}\",\"{i.Sku}\",\"{i.ProductName}\",{i.QuantityOnHand},{i.CostPrice},{i.SellingPrice},{i.TotalCostValue},{i.TotalRetailValue}");
-        File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
-        MessageBox.Show("Valuation report exported!", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
+    private static readonly string[] ValuationHeaders = { "Branch", "SKU", "Product", "Qty", "Cost ($)", "Retail ($)", "Total Cost ($)", "Total Retail ($)" };
+    private List<string[]> ValuationRows() => _valuationItems
+        .Select(i => new[] { i.BranchName, i.Sku, i.ProductName, $"{i.QuantityOnHand:0.##}", $"{i.CostPrice:0.00}", $"{i.SellingPrice:0.00}", $"{i.TotalCostValue:0.00}", $"{i.TotalRetailValue:0.00}" })
+        .ToList();
 
-    private void BtnExportLowStock_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new SaveFileDialog { Filter = "CSV Files (*.csv)|*.csv", FileName = $"low-stock-{DateTime.Now:yyyyMMdd}.csv" };
-        if (dialog.ShowDialog() != true) return;
-        var sb = new StringBuilder("Branch,SKU,Product,OnHand,ReorderLevel,Deficit\n");
-        foreach (var i in _lowStockItems)
-            sb.AppendLine($"\"{i.BranchName}\",\"{i.Sku}\",\"{i.ProductName}\",{i.QuantityOnHand},{i.ReorderLevel},{i.Deficit}");
-        File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
-        MessageBox.Show("Low stock report exported!", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
+    private static readonly string[] LowStockHeaders = { "Branch", "SKU", "Product", "On Hand", "Reorder Level", "Deficit" };
+    private List<string[]> LowStockRows() => _lowStockItems
+        .Select(i => new[] { i.BranchName, i.Sku, i.ProductName, $"{i.QuantityOnHand:0.##}", $"{i.ReorderLevel:0.##}", $"{i.Deficit:0.##}" })
+        .ToList();
+
+    private void BtnExportValuationExcel_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToExcel("Stock Valuation Report", ValuationHeaders, ValuationRows(), $"stock-valuation-{DateTime.Now:yyyyMMdd}");
+
+    private void BtnExportValuationWord_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToWord("Stock Valuation Report", ValuationHeaders, ValuationRows(), $"stock-valuation-{DateTime.Now:yyyyMMdd}");
+
+    private void BtnExportLowStockExcel_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToExcel("Low Stock Report", LowStockHeaders, LowStockRows(), $"low-stock-{DateTime.Now:yyyyMMdd}");
+
+    private void BtnExportLowStockWord_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToWord("Low Stock Report", LowStockHeaders, LowStockRows(), $"low-stock-{DateTime.Now:yyyyMMdd}");
 }

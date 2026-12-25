@@ -1,44 +1,23 @@
 <UserControl x:Class="StockManagement.Desktop.Views.StockCountView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StockManagement.Desktop.Views.Controls">
     <Grid>
+        <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="175" />
+            <RowDefinition Height="*" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-            <StackPanel>
-                <TextBlock Text="Physical Stock Count (រាប់ស្តុកផ្ទៀងផ្ទាត់សារពើភ័ណ្ឌ)" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="190" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                        <TextBlock Text="Branch *" Style="{StaticResource FieldLabel}" />
-                        <ComboBox x:Name="CmbBranch" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                        <TextBlock Text="Notes" Style="{StaticResource FieldLabel}" />
-                        <TextBox x:Name="TxtNotes" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
-                        <Button Content="+ New Count Sheet" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnCreate_Click" />
-                    </StackPanel>
-                </Grid>
-            </StackPanel>
-        </Border>
-
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
             <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <TextBlock Text="Count Sessions" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="BtnApprove" Content="Approve &amp; Adjust Stock" Style="{StaticResource SuccessButton}" Margin="0,0,8,0" Click="BtnApprove_Click" />
-                        <Button x:Name="BtnCancel" Content="Cancel" Style="{StaticResource DangerButton}" Margin="0,0,8,0" Click="BtnCancel_Click" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Physical Stock Count Sessions" FontSize="16" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="Verify actual shelf quantities before closing the month." FontSize="12" Foreground="#64748B" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="+ New Count Sheet" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnOpenCreate_Click" />
                         <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
                     </StackPanel>
                 </DockPanel>
@@ -51,22 +30,48 @@
                         <DataGridTextColumn Header="Variances" Binding="{Binding VarianceItemCount}" Width="80" />
                         <DataGridTextColumn Header="Date" Binding="{Binding CountDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140" />
                         <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*" />
+                        <DataGridTemplateColumn Header="" Width="56">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="View Items" Click="MenuViewItems_Click" />
+                                                <MenuItem Header="Approve &amp; Adjust" Foreground="#059669" Click="MenuApprove_Click" />
+                                                <MenuItem Header="Cancel Session" Foreground="#E11D48" Click="MenuCancel_Click" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="2" Style="{StaticResource CardBorder}">
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}">
             <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <TextBlock x:Name="TxtItemsTitle" Text="Count Sheet Items (select a row to update counted qty)" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <TextBlock x:Name="TxtItemsTitle" Text="Count Sheet Items (select a row to update counted qty)" FontSize="15" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBlock Text="Counted Qty:" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0" />
-                        <TextBox x:Name="TxtCountedQty" Width="85" Margin="0,0,6,0" />
-                        <Button Content="Save Count" Style="{StaticResource PrimaryButton}" Padding="12,5" Click="BtnSaveCount_Click" />
+                        <TextBlock Text="Counted Qty:" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0" />
+                        <TextBox x:Name="TxtCountedQty" Width="90" Margin="0,0,8,0" />
+                        <Button Content="Save Count" Style="{StaticResource PrimaryButton}" Click="BtnSaveCount_Click" />
                     </StackPanel>
                 </DockPanel>
                 <DataGrid x:Name="GridItems" SelectionChanged="GridItems_SelectionChanged">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding VarianceQty}" Value="0">
+                                    <Setter Property="Background" Value="#FFFFFF" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                            <Setter Property="Background" Value="#FFFBEB" />
+                            <Setter Property="Foreground" Value="#92400E" />
+                        </Style>
+                    </DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="SKU" Binding="{Binding ProductSku}" Width="115" />
                         <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
@@ -78,5 +83,7 @@
                 </DataGrid>
             </DockPanel>
         </Border>
+    </Grid>
+    <controls:SkeletonOverlay x:Name="Skeleton" RowCount="8" />
     </Grid>
 </UserControl>

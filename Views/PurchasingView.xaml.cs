@@ -1,6 +1,6 @@
-using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using StockManagement.Desktop.Models;
 using StockManagement.Desktop.Services;
 
@@ -9,42 +9,32 @@ namespace StockManagement.Desktop.Views;
 public partial class PurchasingView : UserControl
 {
     private readonly ApiClient _api = new();
-    private readonly ObservableCollection<PurchaseOrderItemDto> _draftLines = new();
+    private List<SupplierDto> _suppliers = new();
+    private List<BranchDto> _branches = new();
+    private List<ProductDto> _products = new();
 
     public PurchasingView()
     {
         InitializeComponent();
-        GridDraftLines.ItemsSource = _draftLines;
         Loaded += async (_, _) => await LoadAsync();
     }
 
     private async void BtnRefresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
-
-    private void CmbProduct_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (CmbProduct.SelectedItem is ProductDto p)
-        {
-            TxtPoCost.Text = p.CostPrice.ToString("0.##");
-        }
-    }
+    private void BtnRowMenu_Click(object sender, RoutedEventArgs e) => RowMenuHelper.OpenRowMenu(sender);
 
     private async Task LoadAsync()
     {
+        Skeleton.Show();
         try
         {
             var suppliers = await _api.GetAsync<PagedResult<SupplierDto>>("api/v1/suppliers?page=1&pageSize=200");
-            var supplierList = suppliers?.Items ?? new List<SupplierDto>();
-            GridSuppliers.ItemsSource = supplierList;
-            CmbSupplier.ItemsSource = supplierList;
-            if (CmbSupplier.SelectedIndex < 0 && supplierList.Count > 0) CmbSupplier.SelectedIndex = 0;
+            _suppliers = suppliers?.Items ?? new List<SupplierDto>();
+            GridSuppliers.ItemsSource = _suppliers;
 
-            var branches = await _api.GetAsync<List<BranchDto>>("api/v1/branches/active");
-            CmbBranch.ItemsSource = branches;
-            if (CmbBranch.SelectedIndex < 0 && branches?.Count > 0) CmbBranch.SelectedIndex = 0;
+            _branches = await _api.GetAsync<List<BranchDto>>("api/v1/branches/active") ?? new List<BranchDto>();
 
             var products = await _api.GetAsync<PagedResult<ProductDto>>("api/v1/products?page=1&pageSize=200");
-            CmbProduct.ItemsSource = products?.Items;
-            if (CmbProduct.SelectedIndex < 0 && products?.Items.Count > 0) CmbProduct.SelectedIndex = 0;
+            _products = products?.Items ?? new List<ProductDto>();
 
             var orders = await _api.GetAsync<PagedResult<PurchaseOrderDto>>("api/v1/purchase-orders?page=1&pageSize=100");
             GridOrders.ItemsSource = orders?.Items ?? new List<PurchaseOrderDto>();
@@ -53,102 +43,47 @@ public partial class PurchasingView : UserControl
         {
             MessageBox.Show(ex.Message, "Purchasing Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-    }
-
-    private void BtnAddLine_Click(object sender, RoutedEventArgs e)
-    {
-        if (CmbProduct.SelectedItem is not ProductDto product) return;
-
-        if (!decimal.TryParse(TxtPoQty.Text, out var qty) || qty <= 0 ||
-            !decimal.TryParse(TxtPoCost.Text, out var cost) || cost < 0)
+        finally
         {
-            MessageBox.Show("Enter a valid Quantity and Unit Cost.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        _draftLines.Add(new PurchaseOrderItemDto
-        {
-            ProductId = product.Id,
-            ProductSku = product.Sku,
-            ProductName = product.Name,
-            Quantity = qty,
-            UnitCost = cost,
-            LineTotal = qty * cost
-        });
-        UpdateDraftTotal();
-    }
-
-    private void BtnRemoveLine_Click(object sender, RoutedEventArgs e)
-    {
-        if (GridDraftLines.SelectedItem is PurchaseOrderItemDto item)
-        {
-            _draftLines.Remove(item);
-            UpdateDraftTotal();
+            Skeleton.Hide();
         }
     }
 
-    private void BtnClearDraft_Click(object sender, RoutedEventArgs e)
+    private async void BtnOpenPoModal_Click(object sender, RoutedEventArgs e)
     {
-        _draftLines.Clear();
-        UpdateDraftTotal();
-    }
-
-    private void UpdateDraftTotal()
-    {
-        var total = _draftLines.Sum(x => x.LineTotal);
-        TxtPoGrandTotal.Text = $"Draft Total: ${total:N2}";
-    }
-
-    private async void BtnCreatePo_Click(object sender, RoutedEventArgs e)
-    {
-        if (CmbSupplier.SelectedValue is not Guid supplierId || CmbBranch.SelectedValue is not Guid branchId)
+        var dialog = new CreatePurchaseOrderDialog(_suppliers, _branches, _products) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
         {
-            MessageBox.Show("Select Supplier and Branch.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        if (_draftLines.Count == 0)
-        {
-            MessageBox.Show("Add at least 1 product line using '+ Add Line'.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        try
-        {
-            await _api.PostAsync<PurchaseOrderDto>("api/v1/purchase-orders", new CreatePurchaseOrderRequest
-            {
-                SupplierId = supplierId,
-                BranchId = branchId,
-                Items = _draftLines.Select(l => new CreatePurchaseOrderItemRequest
-                {
-                    ProductId = l.ProductId,
-                    Quantity = l.Quantity,
-                    UnitCost = l.UnitCost
-                }).ToList()
-            });
-
-            _draftLines.Clear();
-            UpdateDraftTotal();
             await LoadAsync();
-            MessageBox.Show("Multi-item Purchase Order created!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.Message, "Create PO Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Purchase Order created!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
-    private async void BtnReceivePo_Click(object sender, RoutedEventArgs e)
+    private void MenuViewPo_Click(object sender, RoutedEventArgs e)
     {
-        if (GridOrders.SelectedItem is not PurchaseOrderDto po)
-        {
-            MessageBox.Show("Select a Purchase Order row first.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+        if ((sender as FrameworkElement)?.DataContext is PurchaseOrderDto po) ShowPoDetails(po);
+    }
 
+    private void GridOrders_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (GridOrders.SelectedItem is PurchaseOrderDto po) ShowPoDetails(po);
+    }
+
+    private static void ShowPoDetails(PurchaseOrderDto po)
+    {
+        var lines = string.Join("\n", po.Items.Select(i => $"• {i.ProductSku} — {i.ProductName}: {i.Quantity} × ${i.UnitCost:N2} = ${i.LineTotal:N2}"));
+        MessageBox.Show(
+            $"Order: {po.OrderNumber}\nSupplier: {po.SupplierName}\nBranch: {po.BranchName}\nStatus: {po.Status}\nTotal: ${po.TotalAmount:N2}\n\nItems:\n{lines}",
+            "Purchase Order Details",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
+    private async void MenuReceivePo_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not PurchaseOrderDto po) return;
         if (MessageBox.Show($"Receive '{po.OrderNumber}' ({po.Items.Count} item(s)) and stock them in atomically?", "Confirm Receive", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
-
         try
         {
             await _api.PostAsync<PurchaseOrderDto>($"api/v1/purchase-orders/{po.Id}/receive", new { });
@@ -161,14 +96,11 @@ public partial class PurchasingView : UserControl
         }
     }
 
-    private async void BtnCancelPo_Click(object sender, RoutedEventArgs e)
+    private async void MenuCancelPo_Click(object sender, RoutedEventArgs e)
     {
-        if (GridOrders.SelectedItem is not PurchaseOrderDto po)
-        {
-            MessageBox.Show("Select a Purchase Order row first.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+        if ((sender as FrameworkElement)?.DataContext is not PurchaseOrderDto po) return;
+        if (MessageBox.Show($"Cancel Purchase Order '{po.OrderNumber}'?", "Confirm Cancel", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
-        }
-
         try
         {
             await _api.PostAsync<PurchaseOrderDto>($"api/v1/purchase-orders/{po.Id}/cancel", new { });
@@ -180,33 +112,51 @@ public partial class PurchasingView : UserControl
         }
     }
 
-    private async void BtnAddSupplier_Click(object sender, RoutedEventArgs e)
+    private async void BtnOpenSupplierModal_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(TxtCode.Text) || string.IsNullOrWhiteSpace(TxtName.Text))
+        var dialog = new CreateSupplierDialog { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
         {
-            MessageBox.Show("Code and Name are required.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            await LoadAsync();
+            MessageBox.Show("Supplier added!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
         }
+    }
 
+    private async void MenuEditSupplier_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is SupplierDto supplier)
+            await EditSupplierAsync(supplier);
+    }
+
+    private async void GridSuppliers_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (GridSuppliers.SelectedItem is SupplierDto supplier)
+            await EditSupplierAsync(supplier);
+    }
+
+    private async Task EditSupplierAsync(SupplierDto supplier)
+    {
+        var dialog = new CreateSupplierDialog(supplier) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
+        {
+            await LoadAsync();
+            MessageBox.Show("Supplier updated!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private async void MenuDeleteSupplier_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not SupplierDto supplier) return;
+        if (MessageBox.Show($"Delete supplier '{supplier.Name}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
         try
         {
-            await _api.PostAsync<SupplierDto>("api/v1/suppliers", new CreateSupplierRequest
-            {
-                Code = TxtCode.Text.Trim(),
-                Name = TxtName.Text.Trim(),
-                ContactName = TxtContact.Text.Trim(),
-                Phone = TxtPhone.Text.Trim()
-            });
-
-            TxtCode.Clear();
-            TxtName.Clear();
-            TxtContact.Clear();
-            TxtPhone.Clear();
+            await _api.DeleteAsync($"api/v1/suppliers/{supplier.Id}");
             await LoadAsync();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Create Supplier Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(ex.Message, "Delete Supplier Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

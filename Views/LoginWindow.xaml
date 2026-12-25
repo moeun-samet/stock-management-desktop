@@ -1,60 +1,52 @@
 <Window x:Class="StockManagement.Desktop.Views.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Stock Management - Sign In"
-        Height="480" Width="760"
+        Title="StockFlow — Sign In"
+        Icon="pack://application:,,,/Assets/stockflow-logo.png"
+        Height="520" Width="460"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
-        Background="#E2E8F0">
-    <Border CornerRadius="14" ClipToBounds="True" Margin="20" Background="White" Effect="{StaticResource CardShadow}">
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="310" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        Background="#F5F7FB">
+    <Grid>
+        <Border Width="388" VerticalAlignment="Center" HorizontalAlignment="Center" Background="White" CornerRadius="16" BorderBrush="#DDE3EC" BorderThickness="1" Padding="34,36">
+            <StackPanel>
+                <!-- Brand Logo -->
+                <Image Source="pack://application:,,,/Assets/stockflow-logo.png" Width="64" Height="64" HorizontalAlignment="Center" Margin="0,0,0,14" RenderOptions.BitmapScalingMode="HighQuality" />
 
-            <!-- Left Brand Panel -->
-            <Border Grid.Column="0" Background="#0F172A" Padding="32">
-                <DockPanel>
-                    <Border DockPanel.Dock="Bottom" Background="#1E293B" CornerRadius="8" Padding="12,10">
-                        <StackPanel>
-                            <TextBlock Text="Default Admin Access" FontSize="11" Foreground="#94A3B8" FontWeight="SemiBold" />
-                            <TextBlock Text="admin  /  Admin@123" FontSize="12.5" Foreground="#60A5FA" FontWeight="SemiBold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <StackPanel VerticalAlignment="Center">
-                        <Border Background="#2563EB" Width="46" Height="46" CornerRadius="10" HorizontalAlignment="Left" Margin="0,0,0,18">
-                            <TextBlock Text="SM" FontSize="18" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="Stock" FontSize="30" FontWeight="Bold" Foreground="White" />
-                        <TextBlock Text="Management" FontSize="30" FontWeight="Bold" Foreground="#60A5FA" Margin="0,-6,0,12" />
-                        <TextBlock Text="Multi-branch inventory control, purchasing, sales issue, stock count, and month-end closing."
-                                   FontSize="13" Foreground="#94A3B8" TextWrapping="Wrap" LineHeight="20" />
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-
-            <!-- Right Form Panel -->
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="44,24">
-                <TextBlock Text="Welcome back" FontSize="22" FontWeight="Bold" Foreground="#0F172A" />
-                <TextBlock Text="Sign in to continue to your desktop workspace" FontSize="12.5" Foreground="#64748B" Margin="0,4,0,24" />
-
-                <TextBlock Text="API Server URL" Style="{StaticResource FieldLabel}" />
-                <TextBox x:Name="TxtServerUrl" Text="http://localhost:5185" Margin="0,0,0,14" />
+                <TextBlock Text="Sign in to StockFlow" FontSize="22" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" />
+                <TextBlock Text="Smart multi-branch inventory workspace" FontSize="12.5" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,4,0,26" />
 
                 <TextBlock Text="Username or Email" Style="{StaticResource FieldLabel}" />
                 <TextBox x:Name="TxtUsername" Text="admin" Margin="0,0,0,14" />
 
                 <TextBlock Text="Password" Style="{StaticResource FieldLabel}" />
-                <PasswordBox x:Name="TxtPassword" Margin="0,0,0,18" KeyDown="TxtPassword_KeyDown" />
+                <Grid Margin="0,0,0,14">
+                    <PasswordBox x:Name="TxtPassword" Padding="10,4,34,4" KeyDown="TxtPassword_KeyDown" />
+                    <TextBox x:Name="TxtPasswordVisible" Padding="10,4,34,4" Visibility="Collapsed" KeyDown="TxtPassword_KeyDown" />
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Width="30" Height="30" Margin="0,0,3,0" Background="Transparent" BorderThickness="0"
+                            Cursor="Hand" Click="BtnTogglePassword_Click" ToolTip="Show / Hide Password">
+                        <TextBlock x:Name="IconEye" Text="&#xE7B3;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#64748B" />
+                    </Button>
+                </Grid>
 
-                <Border x:Name="ErrorBanner" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,12" Visibility="Collapsed">
-                    <TextBlock x:Name="TxtError" Foreground="#DC2626" FontSize="12" TextWrapping="Wrap" />
+                <!-- Collapsible Server Settings -->
+                <Expander Header="Server Connection" FontSize="11.5" Foreground="#64748B" Margin="0,0,0,16">
+                    <TextBox x:Name="TxtServerUrl" Text="http://localhost:5185" Margin="0,6,0,0" />
+                </Expander>
+
+                <Border x:Name="ErrorBanner" Background="#FFF1F2" BorderBrush="#FECDD3" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,12" Visibility="Collapsed">
+                    <TextBlock x:Name="TxtError" Foreground="#E11D48" FontSize="12" TextWrapping="Wrap" />
                 </Border>
 
-                <Button x:Name="BtnLogin" Content="Sign In to Dashboard" Style="{StaticResource PrimaryButton}" Height="40" FontSize="13.5" Click="BtnLogin_Click" />
+                <Button x:Name="BtnLogin" Content="Continue" Style="{StaticResource PrimaryButton}" Height="42" FontSize="14" Click="BtnLogin_Click" />
+
+                <TextBlock Text="Demo account: admin / Admin@123" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,18,0,0" />
             </StackPanel>
-        </Grid>
-    </Border>
+        </Border>
+    </Grid>
 </Window>

@@ -38,6 +38,8 @@ public class UserDto
     public string FullName { get; set; } = string.Empty;
     public string RoleName { get; set; } = string.Empty;
     public bool IsActive { get; set; } = true;
+    public bool HasCustomPermissions { get; set; }
+    public List<string> Permissions { get; set; } = new();
     public Guid? BranchId { get; set; }
     public string? BranchName { get; set; }
 }
@@ -106,6 +108,7 @@ public class CreateProductRequest
 
 public class UpdateProductRequest
 {
+    public string? Sku { get; set; }
     public string? Barcode { get; set; }
     public string Name { get; set; } = string.Empty;
     public decimal CostPrice { get; set; }
@@ -395,11 +398,37 @@ public class CreateUserRequest
 
 public class UpdateUserRequest
 {
+    public string? Username { get; set; }
+    public string? Email { get; set; }
+    public string? NewPassword { get; set; }
     public string FullName { get; set; } = string.Empty;
     public string? Phone { get; set; }
     public string RoleName { get; set; } = "Staff";
     public Guid? BranchId { get; set; }
     public bool IsActive { get; set; } = true;
+}
+
+public class PermissionDefinitionDto
+{
+    public string Key { get; set; } = string.Empty;
+    public string Group { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+}
+
+public class UserPermissionsDto
+{
+    public Guid UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string RoleName { get; set; } = string.Empty;
+    public bool HasCustomPermissions { get; set; }
+    public List<string> Permissions { get; set; } = new();
+}
+
+public class UpdateUserPermissionsRequest
+{
+    public bool UseRoleDefaults { get; set; }
+    public List<string> Permissions { get; set; } = new();
 }
 
 // Option B: Stock Count & Reports

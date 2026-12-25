@@ -1,0 +1,42 @@
+<Window x:Class="StockManagement.Desktop.Views.UserPermissionsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Manage User Permissions"
+        Width="600"
+        Height="620"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        Background="#F5F7FB">
+    <Border Margin="18" Style="{StaticResource CardBorder}" Padding="24">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <DockPanel>
+                    <TextBlock x:Name="TxtTitle" Text="User Permissions" FontSize="19" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
+                    <Border x:Name="BadgeMode" DockPanel.Dock="Right" Background="#EEF2FF" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtMode" Text="Role Default" FontSize="11" FontWeight="SemiBold" Foreground="#4F46E5" />
+                    </Border>
+                </DockPanel>
+                <TextBlock x:Name="TxtSubtitle" Text="Check the modules and actions this user is allowed to access." FontSize="12" Foreground="#64748B" Margin="0,3,0,10" />
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Select All" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,0" Click="BtnSelectAll_Click" />
+                    <Button Content="Clear All" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,0" Click="BtnClearAll_Click" />
+                    <Button Content="Reset to Role Default" Style="{StaticResource SecondaryButton}" Padding="10,5" Click="BtnResetDefaults_Click" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnCancel_Click" />
+                <Button x:Name="BtnSave" Content="Save Permissions" Style="{StaticResource PrimaryButton}" Click="BtnSave_Click" />
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                <StackPanel x:Name="PermissionsHost" />
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</Window>

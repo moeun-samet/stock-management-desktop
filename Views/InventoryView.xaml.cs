@@ -1,9 +1,7 @@
-using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Microsoft.Win32;
 using StockManagement.Desktop.Models;
 using StockManagement.Desktop.Services;
 
@@ -12,6 +10,8 @@ namespace StockManagement.Desktop.Views;
 public partial class InventoryView : UserControl
 {
     private readonly ApiClient _api = new();
+    private List<BranchDto> _branches = new();
+    private List<ProductDto> _products = new();
     private List<StockBalanceDto> _currentBalances = new();
     private List<StockMovementDto> _currentMovements = new();
 
@@ -40,29 +40,26 @@ public partial class InventoryView : UserControl
 
     private async Task LoadAsync()
     {
+        Skeleton.Show();
         try
         {
-            var branches = await _api.GetAsync<List<BranchDto>>("api/v1/branches/active") ?? new List<BranchDto>();
-            CmbBranch.ItemsSource = branches;
-            CmbFromBranch.ItemsSource = branches;
-            CmbToBranch.ItemsSource = branches;
+            _branches = await _api.GetAsync<List<BranchDto>>("api/v1/branches/active") ?? new List<BranchDto>();
+            CmbFromBranch.ItemsSource = _branches;
+            CmbToBranch.ItemsSource = _branches;
 
             var filterBranches = new List<BranchDto> { new() { Id = Guid.Empty, Name = "All Branches" } };
-            filterBranches.AddRange(branches);
+            filterBranches.AddRange(_branches);
             CmbFilterBranch.ItemsSource = filterBranches;
             if (CmbFilterBranch.SelectedIndex < 0) CmbFilterBranch.SelectedIndex = 0;
 
-            if (CmbBranch.SelectedIndex < 0 && branches.Count > 0) CmbBranch.SelectedIndex = 0;
-            if (CmbFromBranch.SelectedIndex < 0 && branches.Count > 0) CmbFromBranch.SelectedIndex = 0;
-            if (CmbToBranch.SelectedIndex < 0 && branches.Count > 1) CmbToBranch.SelectedIndex = 1;
-            else if (CmbToBranch.SelectedIndex < 0 && branches.Count > 0) CmbToBranch.SelectedIndex = 0;
+            if (CmbFromBranch.SelectedIndex < 0 && _branches.Count > 0) CmbFromBranch.SelectedIndex = 0;
+            if (CmbToBranch.SelectedIndex < 0 && _branches.Count > 1) CmbToBranch.SelectedIndex = 1;
+            else if (CmbToBranch.SelectedIndex < 0 && _branches.Count > 0) CmbToBranch.SelectedIndex = 0;
 
             var products = await _api.GetAsync<PagedResult<ProductDto>>("api/v1/products?page=1&pageSize=200");
-            var prodItems = products?.Items ?? new List<ProductDto>();
-            CmbProduct.ItemsSource = prodItems;
-            CmbTransferProduct.ItemsSource = prodItems;
-            if (CmbProduct.SelectedIndex < 0 && prodItems.Count > 0) CmbProduct.SelectedIndex = 0;
-            if (CmbTransferProduct.SelectedIndex < 0 && prodItems.Count > 0) CmbTransferProduct.SelectedIndex = 0;
+            _products = products?.Items ?? new List<ProductDto>();
+            CmbTransferProduct.ItemsSource = _products;
+            if (CmbTransferProduct.SelectedIndex < 0 && _products.Count > 0) CmbTransferProduct.SelectedIndex = 0;
 
             await LoadBalancesAsync();
             await LoadMovementsAsync();
@@ -70,6 +67,21 @@ public partial class InventoryView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Inventory Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            Skeleton.Hide();
+        }
+    }
+
+    private async void BtnOpenMovementModal_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new RecordMovementDialog(_branches, _products) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
+        {
+            await LoadBalancesAsync();
+            await LoadMovementsAsync();
+            MessageBox.Show("Stock movement recorded!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
@@ -100,10 +112,10 @@ public partial class InventoryView : UserControl
             var sb = new StringBuilder("api/v1/inventory/movements?page=1&pageSize=500");
 
             if (DpFromDate.SelectedDate.HasValue)
-                sb.Append($"&fromDate={DpFromDate.SelectedDate.Value:yyyy-MM-dd}T00:00:00Z");
+                sb.Append($"&fromDate={DpFromDate.SelectedDate.Value.AddDays(-1):yyyy-MM-dd}T00:00:00Z");
 
             if (DpToDate.SelectedDate.HasValue)
-                sb.Append($"&toDate={DpToDate.SelectedDate.Value:yyyy-MM-dd}T23:59:59Z");
+                sb.Append($"&toDate={DpToDate.SelectedDate.Value.AddDays(1):yyyy-MM-dd}T23:59:59Z");
 
             if (CmbFilterBranch.SelectedValue is Guid branchId && branchId != Guid.Empty)
                 sb.Append($"&branchId={branchId}");
@@ -119,15 +131,9 @@ public partial class InventoryView : UserControl
             _currentMovements = movements?.Items ?? new List<StockMovementDto>();
             GridMovements.ItemsSource = _currentMovements;
 
-            var totalIn = _currentMovements
-                .Where(m => m.MovementType is "In" or "TransferIn")
-                .Sum(m => m.Quantity);
-            var totalOut = _currentMovements
-                .Where(m => m.MovementType is "Out" or "TransferOut")
-                .Sum(m => m.Quantity);
-            var netAdjust = _currentMovements
-                .Where(m => m.MovementType == "Adjust")
-                .Sum(m => m.QuantityAfter - m.QuantityBefore);
+            var totalIn = _currentMovements.Where(m => m.MovementType is "In" or "TransferIn").Sum(m => m.Quantity);
+            var totalOut = _currentMovements.Where(m => m.MovementType is "Out" or "TransferOut").Sum(m => m.Quantity);
+            var netAdjust = _currentMovements.Where(m => m.MovementType == "Adjust").Sum(m => m.QuantityAfter - m.QuantityBefore);
             var net = totalIn - totalOut + netAdjust;
 
             TxtTotalIn.Text = $"+{totalIn:0.##}";
@@ -138,46 +144,6 @@ public partial class InventoryView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Movements Error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
-
-    private async void BtnRecord_Click(object sender, RoutedEventArgs e)
-    {
-        if (CmbBranch.SelectedValue is not Guid branchId || CmbProduct.SelectedValue is not Guid productId)
-        {
-            MessageBox.Show("Select a Branch and Product first.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        if (!decimal.TryParse(TxtQty.Text, out var qty) || qty <= 0)
-        {
-            MessageBox.Show("Quantity must be greater than 0.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        var type = (CmbType.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "In";
-
-        try
-        {
-            await _api.PostAsync<object>("api/v1/inventory/movements", new RecordStockMovementRequest
-            {
-                BranchId = branchId,
-                ProductId = productId,
-                MovementType = type,
-                Quantity = qty,
-                ReferenceNo = TxtRef.Text.Trim(),
-                Notes = TxtNotes.Text.Trim()
-            });
-
-            TxtRef.Clear();
-            TxtNotes.Clear();
-            await LoadBalancesAsync();
-            await LoadMovementsAsync();
-            MessageBox.Show("Stock movement recorded.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.Message, "Movement Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -227,48 +193,25 @@ public partial class InventoryView : UserControl
         }
     }
 
-    private void BtnExportBalancesCsv_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new SaveFileDialog
-        {
-            Filter = "CSV Files (*.csv)|*.csv",
-            FileName = $"stock-balances-{DateTime.Now:yyyyMMdd}.csv"
-        };
-        if (dialog.ShowDialog() != true) return;
+    private static readonly string[] BalanceHeaders = { "Branch", "SKU", "Product", "On Hand", "Reorder", "Low Stock", "Updated" };
+    private List<string[]> BalanceRows() => _currentBalances
+        .Select(b => new[] { b.BranchName, b.ProductSku, b.ProductName, $"{b.QuantityOnHand:0.##}", $"{b.ReorderLevel:0.##}", b.IsLowStock ? "Yes" : "No", b.UpdatedAt.ToString("yyyy-MM-dd HH:mm") })
+        .ToList();
 
-        var sb = new StringBuilder();
-        sb.AppendLine("Branch,SKU,Product,OnHand,ReorderLevel,IsLowStock,UpdatedAt");
-        foreach (var b in _currentBalances)
-        {
-            sb.AppendLine($"{Csv(b.BranchName)},{Csv(b.ProductSku)},{Csv(b.ProductName)},{b.QuantityOnHand},{b.ReorderLevel},{b.IsLowStock},{b.UpdatedAt:yyyy-MM-dd HH:mm}");
-        }
-        File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
-        MessageBox.Show($"Exported {_currentBalances.Count} rows to CSV.", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
+    private static readonly string[] MovementHeaders = { "Date", "Branch", "SKU", "Product", "Type", "Qty", "Before", "After", "By User", "Ref #", "Notes" };
+    private List<string[]> MovementRows() => _currentMovements
+        .Select(m => new[] { m.CreatedAt.ToString("yyyy-MM-dd HH:mm"), m.BranchName, m.ProductSku, m.ProductName, m.MovementType, $"{m.Quantity:0.##}", $"{m.QuantityBefore:0.##}", $"{m.QuantityAfter:0.##}", m.CreatedByName ?? "", m.ReferenceNo ?? "", m.Notes ?? "" })
+        .ToList();
 
-    private void BtnExportMovementsCsv_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new SaveFileDialog
-        {
-            Filter = "CSV Files (*.csv)|*.csv",
-            FileName = $"stock-movements-{DateTime.Now:yyyyMMdd}.csv"
-        };
-        if (dialog.ShowDialog() != true) return;
+    private void BtnExportBalancesExcel_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToExcel("Stock Balances", BalanceHeaders, BalanceRows(), $"stock-balances-{DateTime.Now:yyyyMMdd}");
 
-        var sb = new StringBuilder();
-        sb.AppendLine("Date,Branch,SKU,Product,Type,Quantity,Before,After,ByUser,ReferenceNo,Notes");
-        foreach (var m in _currentMovements)
-        {
-            sb.AppendLine($"{m.CreatedAt:yyyy-MM-dd HH:mm},{Csv(m.BranchName)},{Csv(m.ProductSku)},{Csv(m.ProductName)},{Csv(m.MovementType)},{m.Quantity},{m.QuantityBefore},{m.QuantityAfter},{Csv(m.CreatedByName)},{Csv(m.ReferenceNo)},{Csv(m.Notes)}");
-        }
-        File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
-        MessageBox.Show($"Exported {_currentMovements.Count} movements to CSV.", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
+    private void BtnExportBalancesWord_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToWord("Stock Balances", BalanceHeaders, BalanceRows(), $"stock-balances-{DateTime.Now:yyyyMMdd}");
 
-    private static string Csv(string? value)
-    {
-        if (string.IsNullOrEmpty(value)) return "";
-        var escaped = value.Replace("\"", "\"\"");
-        return $"\"{escaped}\"";
-    }
+    private void BtnExportMovementsExcel_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToExcel("Stock Movements", MovementHeaders, MovementRows(), $"stock-movements-{DateTime.Now:yyyyMMdd}");
+
+    private void BtnExportMovementsWord_Click(object sender, RoutedEventArgs e)
+        => ExportService.ExportToWord("Stock Movements", MovementHeaders, MovementRows(), $"stock-movements-{DateTime.Now:yyyyMMdd}");
 }

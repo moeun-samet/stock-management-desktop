@@ -1,7 +1,9 @@
 <UserControl x:Class="StockManagement.Desktop.Views.ReportsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TabControl Background="Transparent" BorderThickness="0">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StockManagement.Desktop.Views.Controls">
+    <Grid>
+        <TabControl>
         <!-- Tab 1: Stock Valuation -->
         <TabItem Header="  Stock Valuation Report  " FontSize="13" FontWeight="SemiBold">
             <Grid Margin="0,6,0,0">
@@ -36,7 +38,8 @@
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                             <TextBlock Text="Inventory Valuation by Branch &amp; Product" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="Export CSV" Style="{StaticResource SuccessButton}" Margin="0,0,8,0" Click="BtnExportValuation_Click" />
+                                <Button Content="Excel (.xlsx)" Style="{StaticResource SuccessButton}" Margin="0,0,6,0" Click="BtnExportValuationExcel_Click" />
+                                <Button Content="Word (.docx)" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0" Click="BtnExportValuationWord_Click" />
                                 <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
                             </StackPanel>
                         </DockPanel>
@@ -64,7 +67,8 @@
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                         <TextBlock Text="Products at or below reorder level" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Export CSV" Style="{StaticResource SuccessButton}" Margin="0,0,8,0" Click="BtnExportLowStock_Click" />
+                            <Button Content="Excel (.xlsx)" Style="{StaticResource SuccessButton}" Margin="0,0,6,0" Click="BtnExportLowStockExcel_Click" />
+                            <Button Content="Word (.docx)" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0" Click="BtnExportLowStockWord_Click" />
                             <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
                         </StackPanel>
                     </DockPanel>
@@ -82,4 +86,6 @@
             </Border>
         </TabItem>
     </TabControl>
+    <controls:SkeletonOverlay x:Name="Skeleton" ShowKpis="True" RowCount="7" />
+    </Grid>
 </UserControl>

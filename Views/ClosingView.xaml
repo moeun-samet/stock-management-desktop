@@ -1,56 +1,26 @@
 <UserControl x:Class="StockManagement.Desktop.Views.ClosingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StockManagement.Desktop.Views.Controls">
     <Grid>
+        <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Close Period Form -->
-        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-            <StackPanel>
-                <TextBlock Text="Close Monthly Inventory Period (បិទបញ្ជីចុងខែ)" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="190" />
-                        <ColumnDefinition Width="95" />
-                        <ColumnDefinition Width="85" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                        <TextBlock Text="Branch *" Style="{StaticResource FieldLabel}" />
-                        <ComboBox x:Name="CmbBranch" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                        <TextBlock Text="Year *" Style="{StaticResource FieldLabel}" />
-                        <TextBox x:Name="TxtYear" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                        <TextBlock Text="Month *" Style="{StaticResource FieldLabel}" />
-                        <ComboBox x:Name="CmbMonth" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                        <TextBlock Text="Closing Notes" Style="{StaticResource FieldLabel}" />
-                        <TextBox x:Name="TxtNotes" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
-                        <Button Content="Lock &amp; Close Period" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnClosePeriod_Click" />
-                    </StackPanel>
-                </Grid>
-            </StackPanel>
-        </Border>
-
         <!-- Periods List -->
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
             <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <TextBlock Text="Closed / Reopened Periods (select a row to view snapshot)" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBox x:Name="TxtReopenReason" Width="210" Margin="0,0,8,0" ToolTip="Reopen reason (Admin only, min 5 chars)" />
-                        <Button Content="Reopen Selected" Background="#D97706" Foreground="White" FontWeight="SemiBold" Padding="12,6" BorderThickness="0" Margin="0,0,8,0" Cursor="Hand" Click="BtnReopen_Click" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Month-End Closing Periods" FontSize="16" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="Select a period row to inspect its Opening → Closing stock snapshot." FontSize="12" Foreground="#64748B" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBox x:Name="TxtReopenReason" Width="200" Margin="0,0,8,0" ToolTip="Reopen reason (Admin only, min 5 chars)" />
+                        <Button Content="Reopen" Background="#D97706" Foreground="White" FontWeight="SemiBold" Padding="13,7" BorderThickness="0" Margin="0,0,8,0" Cursor="Hand" Click="BtnReopen_Click" />
+                        <Button Content="+ Close Period" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnOpenClose_Click" />
                         <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
                     </StackPanel>
                 </DockPanel>
@@ -62,18 +32,32 @@
                         <DataGridTextColumn Header="SKUs" Binding="{Binding TotalSkuCount}" Width="65" />
                         <DataGridTextColumn Header="Opening ($)" Binding="{Binding TotalOpeningValue, StringFormat={}{0:N2}}" Width="110" />
                         <DataGridTextColumn Header="Closing ($)" Binding="{Binding TotalClosingValue, StringFormat={}{0:N2}}" Width="110" />
-                        <DataGridTextColumn Header="Closed By" Binding="{Binding ClosedByName}" Width="110" />
+                        <DataGridTextColumn Header="Closed By" Binding="{Binding ClosedByName}" Width="115" />
                         <DataGridTextColumn Header="Closed At" Binding="{Binding ClosedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="135" />
                         <DataGridTextColumn Header="Reopen Reason" Binding="{Binding ReopenReason}" Width="*" />
+                        <DataGridTemplateColumn Header="" Width="56">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="View Snapshot" Click="MenuViewSnapshot_Click" />
+                                                <MenuItem Header="Reopen Period" Foreground="#D97706" Click="MenuReopen_Click" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
         </Border>
 
         <!-- Monthly Snapshot Detail -->
-        <Border Grid.Row="2" Style="{StaticResource CardBorder}">
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}">
             <DockPanel>
-                <TextBlock x:Name="TxtSnapshotHeader" DockPanel.Dock="Top" Text="Monthly Stock Snapshot" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <TextBlock x:Name="TxtSnapshotHeader" DockPanel.Dock="Top" Text="Monthly Stock Snapshot" FontSize="15" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,10" />
                 <DataGrid x:Name="GridSnapshots">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="SKU" Binding="{Binding ProductSku}" Width="105" />
@@ -91,5 +75,7 @@
                 </DataGrid>
             </DockPanel>
         </Border>
+    </Grid>
+    <controls:SkeletonOverlay x:Name="Skeleton" RowCount="8" />
     </Grid>
 </UserControl>

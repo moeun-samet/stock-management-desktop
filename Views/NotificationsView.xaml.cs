@@ -16,9 +16,11 @@ public partial class NotificationsView : UserControl
     }
 
     private async void BtnRefresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
+    private void BtnRowMenu_Click(object sender, RoutedEventArgs e) => RowMenuHelper.OpenRowMenu(sender);
 
     private async Task LoadAsync()
     {
+        Skeleton.Show();
         try
         {
             var paged = await _api.GetAsync<PagedResult<NotificationDto>>("api/v1/notifications?page=1&pageSize=100");
@@ -27,6 +29,10 @@ public partial class NotificationsView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Notifications Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            Skeleton.Hide();
         }
     }
 
@@ -40,6 +46,34 @@ public partial class NotificationsView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void MenuMarkRead_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not NotificationDto n) return;
+        try
+        {
+            await _api.PatchAsync($"api/v1/notifications/{n.Id}/read");
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void MenuDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not NotificationDto n) return;
+        try
+        {
+            await _api.DeleteAsync($"api/v1/notifications/{n.Id}");
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Delete Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

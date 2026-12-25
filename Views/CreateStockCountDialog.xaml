@@ -1,0 +1,29 @@
+<Window x:Class="StockManagement.Desktop.Views.CreateStockCountDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New Physical Stock Count"
+        Width="440"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F5F7FB">
+    <Border Margin="18" Style="{StaticResource CardBorder}" Padding="26,24">
+        <StackPanel>
+            <StackPanel Margin="0,0,0,18">
+                <TextBlock Text="New Stock Count Sheet" FontSize="19" FontWeight="Bold" Foreground="#0F172A" />
+                <TextBlock Text="Loads current system stock for the selected branch." FontSize="12" Foreground="#64748B" Margin="0,3,0,0" />
+            </StackPanel>
+
+            <TextBlock Text="Branch *" Style="{StaticResource FieldLabel}" />
+            <ComboBox x:Name="CmbBranch" DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,12" />
+
+            <TextBlock Text="Notes (optional)" Style="{StaticResource FieldLabel}" />
+            <TextBox x:Name="TxtNotes" Margin="0,0,0,22" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnCancel_Click" />
+                <Button x:Name="BtnCreate" Content="Create Sheet" Style="{StaticResource PrimaryButton}" Click="BtnCreate_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

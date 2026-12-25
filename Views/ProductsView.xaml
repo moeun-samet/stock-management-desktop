@@ -1,172 +1,257 @@
 <UserControl x:Class="StockManagement.Desktop.Views.ProductsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TabControl Background="Transparent" BorderThickness="0">
-        <!-- Tab 1: Products + Cloudinary Image -->
-        <TabItem Header="  Products  " FontSize="13" FontWeight="SemiBold">
-            <Grid Margin="0,6,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StockManagement.Desktop.Views.Controls">
+    <Grid>
+        <TabControl>
+        <!-- Tab 1: Full-Height Table + Resizable & Collapsible Right Drawer -->
+        <TabItem Header="Products Catalog">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="420" />
+                    <ColumnDefinition x:Name="ColSplitter" Width="10" />
+                    <ColumnDefinition x:Name="ColDrawer" Width="360" MinWidth="280" MaxWidth="560" />
+                </Grid.ColumnDefinitions>
 
-                <!-- Form Card -->
-                <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="120" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                            <DockPanel Margin="0,0,0,8">
-                                <TextBlock x:Name="TxtFormTitle" Text="Add New Product" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button x:Name="BtnUploadImage" Content="Upload Image" Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="0,0,6,0" Click="BtnUploadImage_Click" />
-                                    <Button x:Name="BtnClear" Content="Clear Form" Style="{StaticResource SecondaryButton}" Padding="10,4" Click="BtnClear_Click" />
-                                </StackPanel>
-                            </DockPanel>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="110" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="85" />
-                                    <ColumnDefinition Width="85" />
-                                    <ColumnDefinition Width="70" />
-                                    <ColumnDefinition Width="130" />
-                                    <ColumnDefinition Width="85" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0" Margin="0,0,6,0">
-                                    <TextBlock Text="SKU *" Style="{StaticResource FieldLabel}" />
-                                    <TextBox x:Name="TxtSku" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="0,0,6,0">
-                                    <TextBlock Text="Product Name *" Style="{StaticResource FieldLabel}" />
-                                    <TextBox x:Name="TxtName" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Margin="0,0,6,0">
-                                    <TextBlock Text="Cost ($)" Style="{StaticResource FieldLabel}" />
-                                    <TextBox x:Name="TxtCost" Text="0" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="3" Margin="0,0,6,0">
-                                    <TextBlock Text="Price ($)" Style="{StaticResource FieldLabel}" />
-                                    <TextBox x:Name="TxtPrice" Text="0" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="4" Margin="0,0,6,0">
-                                    <TextBlock Text="Reorder" Style="{StaticResource FieldLabel}" />
-                                    <TextBox x:Name="TxtReorder" Text="10" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="5" Margin="0,0,6,0">
-                                    <TextBlock Text="Category *" Style="{StaticResource FieldLabel}" />
-                                    <ComboBox x:Name="CmbCategory" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="6" Margin="0,0,6,0">
-                                    <TextBlock Text="Unit *" Style="{StaticResource FieldLabel}" />
-                                    <ComboBox x:Name="CmbUnit" DisplayMemberPath="Abbreviation" SelectedValuePath="Id" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="7" VerticalAlignment="Bottom">
-                                    <Button x:Name="BtnSave" Content="+ Add" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnSave_Click" />
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-
-                        <!-- Cloudinary Image Preview -->
-                        <Border Grid.Column="1" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Background="#F8FAFC" Height="88" VerticalAlignment="Center">
-                            <Grid>
-                                <TextBlock x:Name="TxtNoImage" Text="No Image" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <Image x:Name="ImgPreview" Stretch="UniformToFill" />
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <!-- List Card -->
-                <Border Grid.Row="1" Style="{StaticResource CardBorder}">
+                <!-- Left: Clean Full-Height Catalog Table -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorder}">
                     <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBox x:Name="TxtSearch" Width="260" Margin="0,0,8,0" KeyDown="TxtSearch_KeyDown" ToolTip="Search by SKU, Barcode, or Name" />
-                                <Button Content="Search" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnSearch_Click" />
-                                <TextBlock x:Name="TxtCount" Text="0 products" FontSize="12" Foreground="#64748B" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                <Button Content="Search" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="BtnSearch_Click" />
+                                <TextBlock x:Name="TxtCount" Text="0 products" FontSize="12" Foreground="#64748B" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button x:Name="BtnDelete" Content="Delete Selected" Style="{StaticResource DangerButton}" Margin="0,0,8,0" Click="BtnDelete_Click" />
+                                <Button Content="+ New Product" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="BtnNewProduct_Click" />
+                                <Button x:Name="BtnToggleDrawer" Content="Hide Panel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnToggleDrawer_Click" ToolTip="Expand or collapse the right editor panel" />
                                 <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
                             </StackPanel>
                         </DockPanel>
 
-                        <DataGrid x:Name="GridProducts" SelectionChanged="GridProducts_SelectionChanged">
+                        <DataGrid x:Name="GridProducts" RowHeight="54" SelectionChanged="GridProducts_SelectionChanged">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="115" />
+                                <DataGridTemplateColumn Header="Image" Width="62">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Width="40" Height="40" CornerRadius="7" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1" ClipToBounds="True">
+                                                <Image Source="{Binding ImageUrl}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="105" />
                                 <DataGridTextColumn Header="Product Name" Binding="{Binding Name}" Width="*" />
-                                <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="130" />
+                                <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="125" />
                                 <DataGridTextColumn Header="Unit" Binding="{Binding UnitAbbreviation}" Width="65" />
-                                <DataGridTextColumn Header="Cost ($)" Binding="{Binding CostPrice, StringFormat={}{0:N2}}" Width="90" />
-                                <DataGridTextColumn Header="Price ($)" Binding="{Binding SellingPrice, StringFormat={}{0:N2}}" Width="90" />
-                                <DataGridTextColumn Header="Reorder" Binding="{Binding ReorderLevel}" Width="75" />
+                                <DataGridTextColumn Header="Cost ($)" Binding="{Binding CostPrice, StringFormat={}{0:N2}}" Width="85" />
+                                <DataGridTextColumn Header="Price ($)" Binding="{Binding SellingPrice, StringFormat={}{0:N2}}" Width="85" />
+                                <DataGridTextColumn Header="Reorder" Binding="{Binding ReorderLevel}" Width="70" />
+                                <DataGridTemplateColumn x:Name="ColActions" Header="" Width="52">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                                <Button.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Edit Product" Click="MenuEditProduct_Click" />
+                                                        <MenuItem Header="Delete Product" Foreground="#E11D48" Click="MenuDeleteProduct_Click" />
+                                                    </ContextMenu>
+                                                </Button.ContextMenu>
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Draggable Resize Handle -->
+                <GridSplitter x:Name="DrawerSplitter" Grid.Column="1" Width="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                              Background="Transparent" Cursor="SizeWE" ShowsPreview="False" ToolTip="Drag to resize panel">
+                    <GridSplitter.Template>
+                        <ControlTemplate TargetType="GridSplitter">
+                            <Grid Background="Transparent">
+                                <Border Width="4" Height="56" CornerRadius="2" Background="#CBD5E1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </ControlTemplate>
+                    </GridSplitter.Template>
+                </GridSplitter>
+
+                <!-- Right: Resizable & Collapsible Inspector Drawer -->
+                <Border x:Name="DrawerPanel" Grid.Column="2" Style="{StaticResource CardBorder}" Padding="18">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBlock x:Name="TxtFormTitle" Text="Add New Product" FontSize="15.5" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="BtnClear" Content="Clear" Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="0,0,6,0" Click="BtnClear_Click" />
+                                <Button Content="✕" Style="{StaticResource SecondaryButton}" Padding="8,4" Click="BtnHideDrawer_Click" ToolTip="Collapse panel" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <Button x:Name="BtnSave" Content="+ Add Product" Style="{StaticResource PrimaryButton}" Height="38" Margin="0,0,0,7" Click="BtnSave_Click" />
+                            <Button x:Name="BtnDelete" Content="Delete Product" Style="{StaticResource DangerButton}" Height="34" Click="BtnDelete_Click" />
+                        </StackPanel>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                            <StackPanel>
+                                <!-- Cloudinary Image Card -->
+                                <Border BorderBrush="#E6E9F0" BorderThickness="1" CornerRadius="10" Background="#F8FAFC" Height="118" Margin="0,0,0,8">
+                                    <Grid>
+                                        <StackPanel x:Name="TxtNoImage" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#CBD5E1" HorizontalAlignment="Center" />
+                                            <TextBlock Text="No product image" FontSize="11" Foreground="#94A3B8" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <Image x:Name="ImgPreview" Stretch="UniformToFill" />
+                                    </Grid>
+                                </Border>
+                                <Button x:Name="BtnUploadImage" Content="Upload Image (Cloudinary)" Style="{StaticResource SecondaryButton}" Margin="0,0,0,12" Click="BtnUploadImage_Click" />
+
+                                <TextBlock Text="SKU *" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtSku" Margin="0,0,0,9" />
+
+                                <TextBlock Text="Product Name *" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtName" Margin="0,0,0,9" />
+
+                                <Grid Margin="0,0,0,9">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Cost ($)" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="TxtCost" Text="0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Selling Price ($)" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="TxtPrice" Text="0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,9">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="90" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Category *" Style="{StaticResource FieldLabel}" />
+                                        <ComboBox x:Name="CmbCategory" DisplayMemberPath="Name" SelectedValuePath="Id" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Unit *" Style="{StaticResource FieldLabel}" />
+                                        <ComboBox x:Name="CmbUnit" DisplayMemberPath="Abbreviation" SelectedValuePath="Id" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Low Stock Reorder Level" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TxtReorder" Text="10" />
+                            </StackPanel>
+                        </ScrollViewer>
                     </DockPanel>
                 </Border>
             </Grid>
         </TabItem>
 
-        <!-- Tab 2: Master Data (Categories, Brands, Units) -->
-        <TabItem Header="  Categories / Brands / Units  " FontSize="13" FontWeight="SemiBold">
-            <UniformGrid Columns="3" Margin="0,6,0,0">
-                <!-- Categories -->
-                <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+        <!-- Tab 2: Master Data -->
+        <TabItem Header="Categories, Brands &amp; Units">
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Categories" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                            <Button DockPanel.Dock="Right" Content="+ Add" Style="{StaticResource PrimaryButton}" Padding="10,5" Margin="6,0,0,0" Click="BtnAddCategory_Click" />
+                        <TextBlock DockPanel.Dock="Top" Text="Categories" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button x:Name="BtnSaveCategory" DockPanel.Dock="Right" Content="+ Add" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0" Click="BtnAddCategory_Click" />
+                            <Button x:Name="BtnCancelCategory" DockPanel.Dock="Right" Content="✕" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="6,0,0,0" Visibility="Collapsed" Click="BtnCancelCategory_Click" />
                             <TextBox x:Name="TxtNewCategory" ToolTip="Category name" />
                         </DockPanel>
                         <DataGrid x:Name="GridCategories">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                                <DataGridTemplateColumn Header="" Width="48">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                                <Button.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Edit Category" Click="MenuEditCategory_Click" />
+                                                        <MenuItem Header="Delete Category" Foreground="#E11D48" Click="MenuDeleteCategory_Click" />
+                                                    </ContextMenu>
+                                                </Button.ContextMenu>
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
                 </Border>
 
-                <!-- Brands -->
-                <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Brands" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                            <Button DockPanel.Dock="Right" Content="+ Add" Style="{StaticResource PrimaryButton}" Padding="10,5" Margin="6,0,0,0" Click="BtnAddBrand_Click" />
+                        <TextBlock DockPanel.Dock="Top" Text="Brands" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button x:Name="BtnSaveBrand" DockPanel.Dock="Right" Content="+ Add" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0" Click="BtnAddBrand_Click" />
+                            <Button x:Name="BtnCancelBrand" DockPanel.Dock="Right" Content="✕" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="6,0,0,0" Visibility="Collapsed" Click="BtnCancelBrand_Click" />
                             <TextBox x:Name="TxtNewBrand" ToolTip="Brand name" />
                         </DockPanel>
                         <DataGrid x:Name="GridBrands">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                                <DataGridTemplateColumn Header="" Width="48">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                                <Button.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Edit Brand" Click="MenuEditBrand_Click" />
+                                                        <MenuItem Header="Delete Brand" Foreground="#E11D48" Click="MenuDeleteBrand_Click" />
+                                                    </ContextMenu>
+                                                </Button.ContextMenu>
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
                 </Border>
 
-                <!-- Units -->
                 <Border Style="{StaticResource CardBorder}">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Units of Measure" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <TextBlock DockPanel.Dock="Top" Text="Units of Measure" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="65" />
+                                <ColumnDefinition Width="62" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="TxtNewUnitName" Grid.Column="0" Margin="0,0,6,0" ToolTip="Name (e.g. Bottle)" />
-                            <TextBox x:Name="TxtNewUnitAbbr" Grid.Column="1" Margin="0,0,6,0" ToolTip="Abbr (e.g. btl)" />
-                            <Button Grid.Column="2" Content="+ Add" Style="{StaticResource PrimaryButton}" Padding="10,5" Click="BtnAddUnit_Click" />
+                            <TextBox x:Name="TxtNewUnitAbbr" Grid.Column="1" Margin="0,0,6,0" ToolTip="Abbr" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button x:Name="BtnCancelUnit" Content="✕" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="0,0,4,0" Visibility="Collapsed" Click="BtnCancelUnit_Click" />
+                                <Button x:Name="BtnSaveUnit" Content="+ Add" Style="{StaticResource PrimaryButton}" Click="BtnAddUnit_Click" />
+                            </StackPanel>
                         </Grid>
                         <DataGrid x:Name="GridUnits">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
-                                <DataGridTextColumn Header="Abbr" Binding="{Binding Abbreviation}" Width="75" />
+                                <DataGridTextColumn Header="Abbr" Binding="{Binding Abbreviation}" Width="65" />
+                                <DataGridTemplateColumn Header="" Width="48">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource ActionDotsButton}" Click="BtnRowMenu_Click">
+                                                <Button.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Edit Unit" Click="MenuEditUnit_Click" />
+                                                        <MenuItem Header="Delete Unit" Foreground="#E11D48" Click="MenuDeleteUnit_Click" />
+                                                    </ContextMenu>
+                                                </Button.ContextMenu>
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
@@ -174,4 +259,6 @@
             </UniformGrid>
         </TabItem>
     </TabControl>
+    <controls:SkeletonOverlay x:Name="Skeleton" RowCount="8" />
+    </Grid>
 </UserControl>

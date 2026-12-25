@@ -1,6 +1,7 @@
 <UserControl x:Class="StockManagement.Desktop.Views.DashboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:StockManagement.Desktop.Views.Controls">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -9,9 +10,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,14">
-            <TextBlock Text="Executive Summary" FontSize="15" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center" />
-            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Click="BtnRefresh_Click">
+        <!-- Greeting Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock x:Name="TxtGreeting" Text="Good day, Admin" FontSize="24" FontWeight="Bold" Foreground="#0F172A" />
+                <TextBlock Text="Here is what is happening across your branches today." FontSize="13" Foreground="#64748B" Margin="0,2,0,0" />
+            </StackPanel>
+            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnRefresh_Click">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center" />
                     <TextBlock Text="Refresh" VerticalAlignment="Center" />
@@ -19,89 +24,99 @@
             </Button>
         </DockPanel>
 
-        <!-- Primary KPI Cards with Vector Icons -->
-        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,12">
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="18,16">
-                <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="10" Background="#F1F5F9" VerticalAlignment="Top">
-                        <TextBlock Text="&#xE807;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="#475569" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <!-- Quick Action Workflow Tiles -->
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,16">
+            <Button x:Name="BtnQuickSales" Style="{StaticResource QuickActionTile}" Margin="0,0,12,0" Click="QuickSales_Click">
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="#EEF2FF" Margin="0,0,12,0">
+                        <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#4F46E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <StackPanel>
-                        <TextBlock Text="ACTIVE BRANCHES" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                        <TextBlock x:Name="TxtBranches" Text="0" FontSize="28" FontWeight="Bold" Foreground="#0F172A" Margin="0,6,0,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="New Sale / Issue" FontSize="13" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="Deduct stock &amp; profit" FontSize="11" Foreground="#64748B" />
                     </StackPanel>
-                </DockPanel>
+                </StackPanel>
+            </Button>
+
+            <Button x:Name="BtnQuickPurchasing" Style="{StaticResource QuickActionTile}" Margin="0,0,12,0" Click="QuickPurchasing_Click">
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="#ECFDF5" Margin="0,0,12,0">
+                        <TextBlock Text="&#xE825;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#059669" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Purchase Order" FontSize="13" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="Restock from suppliers" FontSize="11" Foreground="#64748B" />
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+
+            <Button x:Name="BtnQuickInventory" Style="{StaticResource QuickActionTile}" Margin="0,0,12,0" Click="QuickInventory_Click">
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="#FFF7ED" Margin="0,0,12,0">
+                        <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#D97706" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Stock Movement" FontSize="13" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="In, out, transfer &amp; CSV" FontSize="11" Foreground="#64748B" />
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+
+            <Button x:Name="BtnQuickStockCount" Style="{StaticResource QuickActionTile}" Click="QuickStockCount_Click">
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="#F1F5F9" Margin="0,0,12,0">
+                        <TextBlock Text="&#xE73A;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Stock Count" FontSize="13" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="Verify shelf quantities" FontSize="11" Foreground="#64748B" />
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+        </UniformGrid>
+
+        <!-- Clean Floating Metric Cards -->
+        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,0,16">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="Inventory Value" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                    <TextBlock x:Name="TxtInventoryValue" Text="$0.00" FontSize="28" FontWeight="Bold" Foreground="#0F172A" Margin="0,6,0,4" />
+                    <TextBlock x:Name="TxtBranchesSub" Text="0 active branches" FontSize="11.5" Foreground="#059669" FontWeight="SemiBold" />
+                </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="18,16">
-                <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="10" Background="#EFF6FF" VerticalAlignment="Top">
-                        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="#2563EB" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel>
-                        <TextBlock Text="TOTAL PRODUCTS" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                        <TextBlock x:Name="TxtProducts" Text="0" FontSize="28" FontWeight="Bold" Foreground="#2563EB" Margin="0,6,0,0" />
-                    </StackPanel>
-                </DockPanel>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="Total Products" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                    <TextBlock x:Name="TxtProducts" Text="0" FontSize="28" FontWeight="Bold" Foreground="#4F46E5" Margin="0,6,0,4" />
+                    <TextBlock x:Name="TxtSuppliersSub" Text="0 suppliers connected" FontSize="11.5" Foreground="#64748B" />
+                </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="18,16">
-                <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="10" Background="#FEF2F2" VerticalAlignment="Top">
-                        <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="#DC2626" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel>
-                        <TextBlock Text="LOW STOCK ALERTS" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                        <TextBlock x:Name="TxtLowStock" Text="0" FontSize="28" FontWeight="Bold" Foreground="#DC2626" Margin="0,6,0,0" />
-                    </StackPanel>
-                </DockPanel>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="Low Stock Alerts" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                    <TextBlock x:Name="TxtLowStock" Text="0" FontSize="28" FontWeight="Bold" Foreground="#E11D48" Margin="0,6,0,4" />
+                    <TextBlock x:Name="TxtAlertsSub" Text="0 unread alerts" FontSize="11.5" Foreground="#64748B" />
+                </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource CardBorder}" Padding="18,16">
-                <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="10" Background="#F0FDF4" VerticalAlignment="Top">
-                        <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="#16A34A" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel>
-                        <TextBlock Text="INVENTORY VALUE" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
-                        <TextBlock x:Name="TxtInventoryValue" Text="$0.00" FontSize="26" FontWeight="Bold" Foreground="#16A34A" Margin="0,6,0,0" />
-                    </StackPanel>
-                </DockPanel>
+            <Border Style="{StaticResource CardBorder}" Padding="20,16">
+                <StackPanel>
+                    <TextBlock Text="Pending Orders" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                    <TextBlock x:Name="TxtPendingPos" Text="0" FontSize="28" FontWeight="Bold" Foreground="#D97706" Margin="0,6,0,4" />
+                    <TextBlock x:Name="TxtCustomersSub" Text="0 customers saved" FontSize="11.5" Foreground="#64748B" />
+                </StackPanel>
             </Border>
         </UniformGrid>
 
-        <!-- Secondary Operational Insight Strip -->
-        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,0,14">
-            <Border Background="White" BorderBrush="#E5E9F0" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,12,0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Pending POs:" FontSize="12" Foreground="#64748B" Margin="0,0,6,0" />
-                    <TextBlock x:Name="TxtPendingPos" Text="0" FontSize="12.5" FontWeight="Bold" Foreground="#D97706" />
-                </StackPanel>
-            </Border>
-            <Border Background="White" BorderBrush="#E5E9F0" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,12,0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Suppliers:" FontSize="12" Foreground="#64748B" Margin="0,0,6,0" />
-                    <TextBlock x:Name="TxtSuppliers" Text="0" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" />
-                </StackPanel>
-            </Border>
-            <Border Background="White" BorderBrush="#E5E9F0" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,12,0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Customers:" FontSize="12" Foreground="#64748B" Margin="0,0,6,0" />
-                    <TextBlock x:Name="TxtCustomers" Text="0" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" />
-                </StackPanel>
-            </Border>
-            <Border Background="White" BorderBrush="#E5E9F0" BorderThickness="1" CornerRadius="8" Padding="14,10">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Unread Alerts:" FontSize="12" Foreground="#64748B" Margin="0,0,6,0" />
-                    <TextBlock x:Name="TxtUnreadAlerts" Text="0" FontSize="12.5" FontWeight="Bold" Foreground="#2563EB" />
-                </StackPanel>
-            </Border>
-        </UniformGrid>
-
-        <!-- Recent Movements -->
+        <!-- Recent Activity Table -->
         <Border Grid.Row="3" Style="{StaticResource CardBorder}">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Recent Stock Movements" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,12" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="Recent Stock Activity" FontSize="15" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
+                    <Button Content="View all history →" Style="{StaticResource SecondaryButton}" Padding="10,5" HorizontalAlignment="Right" Click="QuickInventory_Click" />
+                </DockPanel>
                 <DataGrid x:Name="GridMovements">
                     <DataGrid.RowStyle>
                         <Style TargetType="DataGridRow">
@@ -113,24 +128,27 @@
                                     <Setter Property="Background" Value="#F0FDF4" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding MovementType}" Value="Out">
-                                    <Setter Property="Background" Value="#FEF2F2" />
+                                    <Setter Property="Background" Value="#FFF1F2" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding MovementType}" Value="TransferOut">
-                                    <Setter Property="Background" Value="#FEF2F2" />
+                                    <Setter Property="Background" Value="#FFF1F2" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="150" />
+                        <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat={}{0:MMM dd, HH:mm}}" Width="135" />
                         <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="160" />
                         <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
                         <DataGridTextColumn Header="Type" Binding="{Binding MovementType}" Width="110" />
-                        <DataGridTextColumn Header="Quantity" Binding="{Binding Quantity}" Width="100" />
-                        <DataGridTextColumn Header="Reference" Binding="{Binding ReferenceNo}" Width="150" />
+                        <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="90" />
+                        <DataGridTextColumn Header="Reference" Binding="{Binding ReferenceNo}" Width="160" />
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
         </Border>
+
+        <!-- Shimmer Skeleton Overlay -->
+        <controls:SkeletonOverlay x:Name="Skeleton" Grid.Row="2" Grid.RowSpan="2" ShowKpis="True" RowCount="6" />
     </Grid>
 </UserControl>
