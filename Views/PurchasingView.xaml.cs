@@ -22,7 +22,18 @@ public partial class PurchasingView : UserControl
         try
         {
             var suppliers = await _api.GetAsync<PagedResult<SupplierDto>>("api/v1/suppliers?page=1&pageSize=100");
-            GridSuppliers.ItemsSource = suppliers?.Items ?? new List<SupplierDto>();
+            var supplierList = suppliers?.Items ?? new List<SupplierDto>();
+            GridSuppliers.ItemsSource = supplierList;
+            CmbSupplier.ItemsSource = supplierList;
+            if (CmbSupplier.SelectedIndex < 0 && supplierList.Count > 0) CmbSupplier.SelectedIndex = 0;
+
+            var branches = await _api.GetAsync<List<BranchDto>>("api/v1/branches/active");
+            CmbBranch.ItemsSource = branches;
+            if (CmbBranch.SelectedIndex < 0 && branches?.Count > 0) CmbBranch.SelectedIndex = 0;
+
+            var products = await _api.GetAsync<PagedResult<ProductDto>>("api/v1/products?page=1&pageSize=100");
+            CmbProduct.ItemsSource = products?.Items;
+            if (CmbProduct.SelectedIndex < 0 && products?.Items.Count > 0) CmbProduct.SelectedIndex = 0;
 
             var orders = await _api.GetAsync<PagedResult<PurchaseOrderDto>>("api/v1/purchase-orders?page=1&pageSize=100");
             GridOrders.ItemsSource = orders?.Items ?? new List<PurchaseOrderDto>();
@@ -30,6 +41,86 @@ public partial class PurchasingView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Purchasing Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void BtnCreatePo_Click(object sender, RoutedEventArgs e)
+    {
+        if (CmbSupplier.SelectedValue is not Guid supplierId ||
+            CmbBranch.SelectedValue is not Guid branchId ||
+            CmbProduct.SelectedValue is not Guid productId)
+        {
+            MessageBox.Show("Select Supplier, Branch, and Product.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!decimal.TryParse(TxtPoQty.Text, out var qty) || qty <= 0 ||
+            !decimal.TryParse(TxtPoCost.Text, out var cost) || cost < 0)
+        {
+            MessageBox.Show("Enter a valid Quantity and Unit Cost.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            await _api.PostAsync<PurchaseOrderDto>("api/v1/purchase-orders", new CreatePurchaseOrderRequest
+            {
+                SupplierId = supplierId,
+                BranchId = branchId,
+                Items = new List<CreatePurchaseOrderItemRequest>
+                {
+                    new() { ProductId = productId, Quantity = qty, UnitCost = cost }
+                }
+            });
+
+            await LoadAsync();
+            MessageBox.Show("Purchase Order created.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Create PO Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void BtnReceivePo_Click(object sender, RoutedEventArgs e)
+    {
+        if (GridOrders.SelectedItem is not PurchaseOrderDto po)
+        {
+            MessageBox.Show("Select a Purchase Order row first.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (MessageBox.Show($"Receive '{po.OrderNumber}' and automatically add items to stock?", "Confirm Receive", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            await _api.PostAsync<PurchaseOrderDto>($"api/v1/purchase-orders/{po.Id}/receive", new { });
+            await LoadAsync();
+            MessageBox.Show($"PO '{po.OrderNumber}' received and stock updated!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Receive PO Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void BtnCancelPo_Click(object sender, RoutedEventArgs e)
+    {
+        if (GridOrders.SelectedItem is not PurchaseOrderDto po)
+        {
+            MessageBox.Show("Select a Purchase Order row first.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            await _api.PostAsync<PurchaseOrderDto>($"api/v1/purchase-orders/{po.Id}/cancel", new { });
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Cancel PO Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

@@ -9,22 +9,35 @@
 
         <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
             <StackPanel>
-                <TextBlock Text="Add New Branch" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="Add New Branch" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="120" />
                         <ColumnDefinition Width="200" />
-                        <ColumnDefinition Width="220" />
-                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="150" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="TxtCode" Grid.Column="0" Margin="0,0,8,0" ToolTip="Branch Code (e.g. BR-02)" />
-                    <TextBox x:Name="TxtName" Grid.Column="1" Margin="0,0,8,0" ToolTip="Branch Name" />
-                    <TextBox x:Name="TxtAddress" Grid.Column="2" Margin="0,0,8,0" ToolTip="Address" />
-                    <TextBox x:Name="TxtPhone" Grid.Column="3" Margin="0,0,8,0" ToolTip="Phone" />
-                    <Button Grid.Column="4" Content="+ Add Branch" Style="{StaticResource PrimaryButton}" Click="BtnAdd_Click" />
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Code *" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtCode" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Text="Branch Name *" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtName" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                        <TextBlock Text="Address" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtAddress" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                        <TextBlock Text="Phone" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtPhone" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                        <Button Content="+ Add Branch" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnAdd_Click" />
+                    </StackPanel>
                 </Grid>
-                <TextBlock Text="Fields: Code | Name | Address | Phone" FontSize="11" Foreground="#94A3B8" Margin="0,6,0,0" />
             </StackPanel>
         </Border>
 
@@ -32,12 +45,12 @@
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                     <TextBlock Text="Branches List" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Button Content="Refresh" Style="{StaticResource PrimaryButton}" Padding="12,5" HorizontalAlignment="Right" Click="BtnRefresh_Click" />
+                    <Button Content="Refresh" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Click="BtnRefresh_Click" />
                 </DockPanel>
                 <DataGrid x:Name="GridBranches">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="110" />
-                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="200" />
+                        <DataGridTextColumn Header="Branch Name" Binding="{Binding Name}" Width="210" />
                         <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="*" />
                         <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="140" />
                         <DataGridCheckBoxColumn Header="Main" Binding="{Binding IsMainBranch}" Width="70" />

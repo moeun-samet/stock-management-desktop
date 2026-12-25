@@ -7,48 +7,84 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!-- Form Card -->
         <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
             <StackPanel>
-                <TextBlock Text="Add New Product" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock x:Name="TxtFormTitle" Text="Add New Product" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
+                    <Button x:Name="BtnClear" Content="Clear Form" Style="{StaticResource SecondaryButton}" Padding="10,4" HorizontalAlignment="Right" Click="BtnClear_Click" />
+                </DockPanel>
+
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="110" />
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="95" />
                         <ColumnDefinition Width="95" />
+                        <ColumnDefinition Width="80" />
                         <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="95" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="TxtSku" Grid.Column="0" Margin="0,0,6,0" ToolTip="SKU" />
-                    <TextBox x:Name="TxtName" Grid.Column="1" Margin="0,0,6,0" ToolTip="Product Name" />
-                    <TextBox x:Name="TxtCost" Grid.Column="2" Margin="0,0,6,0" Text="0" ToolTip="Cost Price" />
-                    <TextBox x:Name="TxtPrice" Grid.Column="3" Margin="0,0,6,0" Text="0" ToolTip="Selling Price" />
-                    <ComboBox x:Name="CmbCategory" Grid.Column="4" Margin="0,0,6,0" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                    <ComboBox x:Name="CmbUnit" Grid.Column="5" Margin="0,0,6,0" DisplayMemberPath="Abbreviation" SelectedValuePath="Id" />
-                    <Button Grid.Column="6" Content="+ Add Product" Style="{StaticResource PrimaryButton}" Click="BtnAdd_Click" />
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="SKU *" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtSku" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Text="Product Name *" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtName" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                        <TextBlock Text="Cost ($)" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtCost" Text="0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                        <TextBlock Text="Price ($)" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtPrice" Text="0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Margin="0,0,8,0">
+                        <TextBlock Text="Reorder" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtReorder" Text="10" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" Margin="0,0,8,0">
+                        <TextBlock Text="Category *" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="CmbCategory" DisplayMemberPath="Name" SelectedValuePath="Id" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="6" Margin="0,0,8,0">
+                        <TextBlock Text="Unit *" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="CmbUnit" DisplayMemberPath="Abbreviation" SelectedValuePath="Id" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="7" VerticalAlignment="Bottom">
+                        <Button x:Name="BtnSave" Content="+ Add Product" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnSave_Click" />
+                    </StackPanel>
                 </Grid>
-                <TextBlock Text="Fields: SKU | Name | Cost | Selling Price | Category | Unit" FontSize="11" Foreground="#94A3B8" Margin="0,6,0,0" />
             </StackPanel>
         </Border>
 
+        <!-- List Card -->
         <Border Grid.Row="1" Style="{StaticResource CardBorder}">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                    <TextBlock Text="Products List" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox x:Name="TxtSearch" Width="260" Margin="0,0,8,0" KeyDown="TxtSearch_KeyDown" ToolTip="Search by SKU, Barcode, or Name" />
+                        <Button Content="Search" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnSearch_Click" />
+                        <TextBlock x:Name="TxtCount" Text="0 products" FontSize="12" Foreground="#64748B" VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Delete Selected" Background="#DC2626" Foreground="White" Padding="12,5" BorderThickness="0" Margin="0,0,8,0" Click="BtnDelete_Click" />
-                        <Button Content="Refresh" Style="{StaticResource PrimaryButton}" Padding="12,5" Click="BtnRefresh_Click" />
+                        <Button Content="Delete Selected" Style="{StaticResource DangerButton}" Margin="0,0,8,0" Click="BtnDelete_Click" />
+                        <Button Content="Refresh" Style="{StaticResource SecondaryButton}" Click="BtnRefresh_Click" />
                     </StackPanel>
                 </DockPanel>
-                <DataGrid x:Name="GridProducts">
+
+                <DataGrid x:Name="GridProducts" SelectionChanged="GridProducts_SelectionChanged">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="110" />
-                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
-                        <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="130" />
-                        <DataGridTextColumn Header="Unit" Binding="{Binding UnitAbbreviation}" Width="70" />
-                        <DataGridTextColumn Header="Cost" Binding="{Binding CostPrice, StringFormat={}{0:N2}}" Width="90" />
-                        <DataGridTextColumn Header="Price" Binding="{Binding SellingPrice, StringFormat={}{0:N2}}" Width="90" />
+                        <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="120" />
+                        <DataGridTextColumn Header="Product Name" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="135" />
+                        <DataGridTextColumn Header="Unit" Binding="{Binding UnitAbbreviation}" Width="75" />
+                        <DataGridTextColumn Header="Cost ($)" Binding="{Binding CostPrice, StringFormat={}{0:N2}}" Width="95" />
+                        <DataGridTextColumn Header="Price ($)" Binding="{Binding SellingPrice, StringFormat={}{0:N2}}" Width="95" />
                         <DataGridTextColumn Header="Reorder" Binding="{Binding ReorderLevel}" Width="80" />
                     </DataGrid.Columns>
                 </DataGrid>

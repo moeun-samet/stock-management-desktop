@@ -65,6 +65,13 @@ public class ApiClient
         return await ReadResponseAsync<T>(response);
     }
 
+    public async Task<T?> PutAsync<T>(string relativeUrl, object body)
+    {
+        ApplyAuth();
+        var response = await _http.PutAsJsonAsync(relativeUrl, body);
+        return await ReadResponseAsync<T>(response);
+    }
+
     public async Task<bool> PatchAsync(string relativeUrl)
     {
         ApplyAuth();

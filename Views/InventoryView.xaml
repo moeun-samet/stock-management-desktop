@@ -7,51 +7,102 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!-- Record Movement Card -->
         <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
             <StackPanel>
-                <TextBlock Text="Record Stock Movement (IN / OUT / ADJUST)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="Quick Stock Movement" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10" />
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="170" />
-                        <ColumnDefinition Width="200" />
-                        <ColumnDefinition Width="105" />
-                        <ColumnDefinition Width="90" />
-                        <ColumnDefinition Width="130" />
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="95" />
+                        <ColumnDefinition Width="150" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ComboBox x:Name="CmbBranch" Grid.Column="0" Margin="0,0,6,0" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                    <ComboBox x:Name="CmbProduct" Grid.Column="1" Margin="0,0,6,0" DisplayMemberPath="Name" SelectedValuePath="Id" />
-                    <ComboBox x:Name="CmbType" Grid.Column="2" Margin="0,0,6,0" SelectedIndex="0">
-                        <ComboBoxItem Content="In" />
-                        <ComboBoxItem Content="Out" />
-                        <ComboBoxItem Content="Adjust" />
-                    </ComboBox>
-                    <TextBox x:Name="TxtQty" Grid.Column="3" Margin="0,0,6,0" Text="1" ToolTip="Quantity" />
-                    <TextBox x:Name="TxtRef" Grid.Column="4" Margin="0,0,6,0" ToolTip="Reference No" />
-                    <Button Grid.Column="5" Content="Record Movement" Style="{StaticResource PrimaryButton}" Click="BtnRecord_Click" />
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Branch *" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="CmbBranch" DisplayMemberPath="Name" SelectedValuePath="Id" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Text="Product *" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="CmbProduct" DisplayMemberPath="Name" SelectedValuePath="Id" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                        <TextBlock Text="Type *" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="CmbType" SelectedIndex="0">
+                            <ComboBoxItem Content="In" />
+                            <ComboBoxItem Content="Out" />
+                            <ComboBoxItem Content="Adjust" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                        <TextBlock Text="Quantity *" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtQty" Text="1" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Margin="0,0,8,0">
+                        <TextBlock Text="Reference No" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtRef" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" VerticalAlignment="Bottom">
+                        <Button Content="Record Movement" Style="{StaticResource PrimaryButton}" Height="33" Click="BtnRecord_Click" />
+                    </StackPanel>
                 </Grid>
-                <TextBlock Text="Fields: Branch | Product | Movement Type | Quantity | Reference No" FontSize="11" Foreground="#94A3B8" Margin="0,6,0,0" />
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}">
-            <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                    <TextBlock Text="Current Stock Balances" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Button Content="Refresh" Style="{StaticResource PrimaryButton}" Padding="12,5" HorizontalAlignment="Right" Click="BtnRefresh_Click" />
-                </DockPanel>
-                <DataGrid x:Name="GridBalances">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="160" />
-                        <DataGridTextColumn Header="SKU" Binding="{Binding ProductSku}" Width="110" />
-                        <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
-                        <DataGridTextColumn Header="On Hand" Binding="{Binding QuantityOnHand}" Width="100" />
-                        <DataGridTextColumn Header="Reorder Level" Binding="{Binding ReorderLevel}" Width="110" />
-                        <DataGridCheckBoxColumn Header="Low Stock" Binding="{Binding IsLowStock}" Width="85" />
-                        <DataGridTextColumn Header="Updated" Binding="{Binding UpdatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140" />
-                    </DataGrid.Columns>
-                </DataGrid>
-            </DockPanel>
-        </Border>
+        <!-- Tabbed Balances & Movement History -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <TabItem Header="  Stock Balances  " FontSize="13" FontWeight="SemiBold">
+                <Border Style="{StaticResource CardBorder}" Margin="0,6,0,0">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBox x:Name="TxtSearch" Width="240" Margin="0,0,8,0" KeyDown="TxtSearch_KeyDown" ToolTip="Search product, SKU, or branch" />
+                                <Button Content="Search" Style="{StaticResource SecondaryButton}" Margin="0,0,14,0" Click="BtnSearch_Click" />
+                                <CheckBox x:Name="ChkLowStock" Content="Low Stock Only" VerticalAlignment="Center" FontSize="12.5" Checked="ChkLowStock_Changed" Unchecked="ChkLowStock_Changed" />
+                            </StackPanel>
+                            <Button Content="Refresh" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Click="BtnRefresh_Click" />
+                        </DockPanel>
+                        <DataGrid x:Name="GridBalances">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="160" />
+                                <DataGridTextColumn Header="SKU" Binding="{Binding ProductSku}" Width="115" />
+                                <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
+                                <DataGridTextColumn Header="On Hand" Binding="{Binding QuantityOnHand}" Width="95" />
+                                <DataGridTextColumn Header="Reorder" Binding="{Binding ReorderLevel}" Width="85" />
+                                <DataGridCheckBoxColumn Header="Low Stock" Binding="{Binding IsLowStock}" Width="85" />
+                                <DataGridTextColumn Header="Updated" Binding="{Binding UpdatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="  Movement History  " FontSize="13" FontWeight="SemiBold">
+                <Border Style="{StaticResource CardBorder}" Margin="0,6,0,0">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBlock Text="All recorded stock movements (audit log)" FontSize="13" Foreground="#64748B" VerticalAlignment="Center" />
+                            <Button Content="Refresh History" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" Click="BtnRefresh_Click" />
+                        </DockPanel>
+                        <DataGrid x:Name="GridMovements">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140" />
+                                <DataGridTextColumn Header="Branch" Binding="{Binding BranchName}" Width="140" />
+                                <DataGridTextColumn Header="SKU" Binding="{Binding ProductSku}" Width="105" />
+                                <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
+                                <DataGridTextColumn Header="Type" Binding="{Binding MovementType}" Width="95" />
+                                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="75" />
+                                <DataGridTextColumn Header="Before" Binding="{Binding QuantityBefore}" Width="75" />
+                                <DataGridTextColumn Header="After" Binding="{Binding QuantityAfter}" Width="75" />
+                                <DataGridTextColumn Header="Ref #" Binding="{Binding ReferenceNo}" Width="130" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
     </Grid>
 </UserControl>

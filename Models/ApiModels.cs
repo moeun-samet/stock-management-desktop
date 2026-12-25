@@ -103,6 +103,18 @@ public class CreateProductRequest
     public Guid UnitId { get; set; }
 }
 
+public class UpdateProductRequest
+{
+    public string? Barcode { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public decimal CostPrice { get; set; }
+    public decimal SellingPrice { get; set; }
+    public int ReorderLevel { get; set; } = 10;
+    public bool IsActive { get; set; } = true;
+    public Guid CategoryId { get; set; }
+    public Guid UnitId { get; set; }
+}
+
 public class StockBalanceDto
 {
     public Guid Id { get; set; }
@@ -126,6 +138,36 @@ public class RecordStockMovementRequest
     public decimal UnitCost { get; set; }
     public string? ReferenceNo { get; set; }
     public string? Notes { get; set; }
+}
+
+public class StockMovementDto
+{
+    public Guid Id { get; set; }
+    public string BranchName { get; set; } = string.Empty;
+    public string ProductSku { get; set; } = string.Empty;
+    public string ProductName { get; set; } = string.Empty;
+    public string MovementType { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public decimal QuantityBefore { get; set; }
+    public decimal QuantityAfter { get; set; }
+    public string? ReferenceNo { get; set; }
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class CreatePurchaseOrderRequest
+{
+    public Guid SupplierId { get; set; }
+    public Guid BranchId { get; set; }
+    public string? Notes { get; set; }
+    public List<CreatePurchaseOrderItemRequest> Items { get; set; } = new();
+}
+
+public class CreatePurchaseOrderItemRequest
+{
+    public Guid ProductId { get; set; }
+    public decimal Quantity { get; set; }
+    public decimal UnitCost { get; set; }
 }
 
 public class SupplierDto
@@ -191,4 +233,54 @@ public class RecentMovementItemDto
     public decimal Quantity { get; set; }
     public string? ReferenceNo { get; set; }
     public DateTime CreatedAt { get; set; }
+}
+
+public class InventoryPeriodDto
+{
+    public Guid Id { get; set; }
+    public int Year { get; set; }
+    public int Month { get; set; }
+    public string PeriodLabel { get; set; } = string.Empty;
+    public Guid BranchId { get; set; }
+    public string BranchName { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public int TotalSkuCount { get; set; }
+    public decimal TotalOpeningValue { get; set; }
+    public decimal TotalClosingValue { get; set; }
+    public string? ClosedByName { get; set; }
+    public DateTime? ClosedAt { get; set; }
+    public string? ReopenedByName { get; set; }
+    public string? ReopenReason { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class MonthlyStockSnapshotDto
+{
+    public Guid Id { get; set; }
+    public Guid ProductId { get; set; }
+    public string ProductSku { get; set; } = string.Empty;
+    public string ProductName { get; set; } = string.Empty;
+    public decimal OpeningQty { get; set; }
+    public decimal TotalInQty { get; set; }
+    public decimal TotalOutQty { get; set; }
+    public decimal TotalAdjustQty { get; set; }
+    public decimal TotalTransferInQty { get; set; }
+    public decimal TotalTransferOutQty { get; set; }
+    public decimal ClosingQty { get; set; }
+    public decimal UnitCost { get; set; }
+    public decimal OpeningValue { get; set; }
+    public decimal ClosingValue { get; set; }
+}
+
+public class ClosePeriodRequest
+{
+    public Guid BranchId { get; set; }
+    public int Year { get; set; }
+    public int Month { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class ReopenPeriodRequest
+{
+    public string Reason { get; set; } = string.Empty;
 }
